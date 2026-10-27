@@ -1,8 +1,11 @@
 body {
   background-image:
-    linear-gradient(rgba(255,255,255,0.78),
-                    rgba(255,255,255,0.78)),
-    url("images/school-background.jpg");
+    linear-gradient(
+      rgba(255, 255, 255, 0.35),
+      rgba(255, 255, 255, 0.35)
+    ),
+    url("https://i.ibb.co/hpmWggf/school-background.png");
+
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
