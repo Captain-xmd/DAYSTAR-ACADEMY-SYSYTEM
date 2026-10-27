@@ -321,6 +321,130 @@ main{padding:26px;max-width:1500px;width:100%;margin:auto}.topline{display:flex;
       font-size: 13px;
     }
   }
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+
+      /* School background image with a light overlay */
+      background-image:
+        linear-gradient(
+          rgba(255, 255, 255, 0.55),
+          rgba(255, 255, 255, 0.55)
+        ),
+        url("https://i.ibb.co/hpmWggf/school-background.png");
+
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .school-title {
+      text-align: center;
+      color: #123b68;
+      margin-bottom: 20px;
+      text-shadow: 0 1px 3px rgba(255, 255, 255, 0.8);
+    }
+
+    .school-title h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 4vw, 34px);
+    }
+
+    .school-title p {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 16px;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
+    }
+
+    .login-card h2 {
+      color: #123b68;
+      text-align: center;
+      margin-top: 0;
+    }
+
+    .login-card p {
+      color: #64748b;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: #18324f;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    input:focus {
+      outline: 2px solid #2d75b9;
+      border-color: #2d75b9;
+    }
+
+    .login-button {
+      width: 100%;
+      padding: 13px;
+      background: #123b68;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .login-button:hover {
+      background: #1d568c;
+    }
+
+    .footer {
+      margin-top: 20px;
+      color: #123b68;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        background-attachment: scroll;
+      }
+
+      .login-card {
+        padding: 22px;
+      }
+    }
 </style>
 </head>
 <body>
