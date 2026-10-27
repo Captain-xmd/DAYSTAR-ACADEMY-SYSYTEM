@@ -56,7 +56,27 @@ main{padding:26px;max-width:1500px;width:100%;margin:auto}.topline{display:flex;
  <section class="auth-card"><div class="logo">DA</div><h2 data-i18n="welcome">Welcome back</h2><p data-i18n="loginHint">Sign in to the school management portal.</p><div id="authMessage" class="notice hidden" role="status"></div>
  <form id="loginForm"><div class="field"><label for="email" data-i18n="email">Email address</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password" data-i18n="password">Password</label><input id="password" type="password" autocomplete="current-password" required minlength="8"></div><button id="loginButton" type="submit" data-i18n="signIn">Sign in</button></form>
  <button id="showRegister" class="btn-light" data-i18n="createAccount">Request an account</button><form id="registerForm" class="hidden"><div class="field"><label data-i18n="fullName">Full name</label><input id="regName" required autocomplete="name"></div><div class="field"><label data-i18n="email">Email address</label><input id="regEmail" type="email" required></div><div class="field"><label data-i18n="password">Password</label><input id="regPassword" type="password" required minlength="8"></div><button type="submit" data-i18n="requestAccount">Submit account request</button><button type="button" id="backLogin" class="btn-light" data-i18n="backToLogin">Back to sign in</button></form>
- <p class="small" style="margin-top:20px" data-i18n="privacy">Your access is controlled by your assigned school role.</p></section>
+ <p class="small" style="margin-top:20px" data-i18n="privacy">Your access is controlled by your assigned school role.</p>
+ </section>
+  
+<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#18324f;border:1px solid #e1e8ef;border-radius:12px;overflow:hidden">
+  <div style="background:#123b68;color:white;padding:25px;text-align:center">
+    <h1 style="margin:0;font-size:24px">DAYSTAR ACADEMY LUKOLIS</h1>
+    <p style="margin:10px 0 0;color:#f4d47b">Where Quality is Natured</p>
+  </div>
+  <div style="padding:30px">
+    <h2>Welcome to Daystar Academy Lukolis!</h2>
+    <p>Thank you for requesting an account on the Daystar Academy Lukolis School Management System.</p>
+    <p>Please confirm your email address to complete your registration.</p>
+    <p style="text-align:center;margin:30px 0">
+      <a href="{{ .ConfirmationURL }}" style="background:#198754;color:white;text-decoration:none;padding:14px 24px;border-radius:7px;display:inline-block;font-weight:bold">Confirm Email Address</a>
+    </p>
+    <p>If you did not request this account, you can ignore this email.</p>
+    <p style="font-size:12px;color:#718096">Email confirmation does not automatically grant access to school records. Your account may still require administrator approval.</p>
+  </div>
+  <div style="background:#f4f7fb;padding:16px;text-align:center;font-size:12px;color:#718096">
+    Daystar Academy Lukolis · School Management System
+  </div>
 </div>
 <div id="appView" class="layout hidden">
 <aside id="sidebar"><div class="side-label" data-i18n="workspace">WORKSPACE</div>
@@ -142,4 +162,5 @@ document.querySelectorAll('[data-export]').forEach(b=>b.addEventListener('click'
 $('aDate').value=new Date().toISOString().slice(0,10);$('fDate').value=new Date().toISOString().slice(0,10);applyLanguage();
 if(!configured)noConfig();else{const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,s)=>{session=s;setTimeout(()=>boot(),0)});boot()}
 </script>
-</body></html>
+</body>
+</html>
