@@ -14,13 +14,30 @@ main{padding:26px;max-width:1500px;width:100%;margin:auto}.topline{display:flex;
 @media(max-width:950px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:200px minmax(0,1fr)}main{padding:18px}}
 @media(max-width:680px){header{height:65px;padding:0 13px}.brand h1{font-size:13px}.brand p{font-size:10px}.logo{width:36px;height:36px}.header-actions select{max-width:90px}.mobile-menu{display:inline-block;padding:8px 10px}.layout{display:block}.layout aside{display:none;position:fixed;top:65px;bottom:0;left:0;width:245px;z-index:8;box-shadow:15px 0 40px #142c4820}.layout aside.open{display:block}main{padding:14px}.topline h2{font-size:22px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:24px}.formgrid,.grid{grid-template-columns:1fr}.panel{padding:15px}.auth-card{padding:23px}.topline{align-items:center}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+ 
+<style>
+  /* Basic page setup */
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    min-height: 100%;
+  }
+
   body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #18324f;
+
+    /* School background image with a white overlay */
     background-image:
       linear-gradient(
         rgba(255, 255, 255, 0.75),
         rgba(255, 255, 255, 0.75)
       ),
-      url("images/school-background.jpg");
+      url("https://i.ibb.co/hpmWggf/school-background.png");
 
     background-size: cover;
     background-position: center;
@@ -28,6 +45,285 @@ main{padding:26px;max-width:1500px;width:100%;margin:auto}.topline{display:flex;
     background-attachment: fixed;
     min-height: 100vh;
   }
+
+  /* Main school header */
+  header {
+    background: rgba(18, 59, 104, 0.94);
+    color: white;
+    text-align: center;
+    padding: 24px 16px;
+    border-bottom: 4px solid #f4d47b;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 30px;
+    letter-spacing: 1px;
+  }
+
+  header p {
+    margin: 8px 0 0;
+    color: #f4d47b;
+  }
+
+  /* Main page container */
+  .wrap {
+    width: min(1200px, 94%);
+    margin: 24px auto;
+  }
+
+  /* Login and registration cards */
+  .auth-card {
+    width: min(450px, 100%);
+    margin: 40px auto;
+    padding: 30px;
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 16px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+  }
+
+  .auth-card h2 {
+    text-align: center;
+    color: #123b68;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #64748b;
+  }
+
+  /* Content panels */
+  .panel {
+    background: rgba(255, 255, 255, 0.94);
+    padding: 24px;
+    margin-bottom: 22px;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+  }
+
+  /* Forms */
+  label {
+    display: block;
+    margin: 14px 0 6px;
+    font-weight: bold;
+    color: #18324f;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    background: rgba(255, 255, 255, 0.97);
+    color: #18324f;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: 2px solid #2d75b9;
+    border-color: #2d75b9;
+  }
+
+  /* Buttons */
+  button {
+    padding: 11px 17px;
+    border: none;
+    border-radius: 8px;
+    background: #123b68;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  button:hover {
+    background: #1d568c;
+    transform: translateY(-1px);
+  }
+
+  button:focus-visible {
+    outline: 3px solid #f4d47b;
+    outline-offset: 2px;
+  }
+
+  .secondary,
+  .btn-light {
+    background: #e8eef5;
+    color: #123b68;
+  }
+
+  .secondary:hover,
+  .btn-light:hover {
+    background: #d5e1ef;
+  }
+
+  .danger {
+    background: #b42318;
+  }
+
+  .danger:hover {
+    background: #8f1d14;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  /* Dashboard statistics and form grids */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(190px, 1fr)
+    );
+    gap: 16px;
+  }
+
+  .stat {
+    padding: 18px;
+    border-radius: 12px;
+    background: rgba(235, 243, 252, 0.95);
+    border-left: 4px solid #e5ad38;
+  }
+
+  .stat strong {
+    color: #123b68;
+  }
+
+  .stat p {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 0;
+  }
+
+  /* Tables */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: rgba(255, 255, 255, 0.97);
+    margin-top: 16px;
+  }
+
+  th,
+  td {
+    padding: 12px;
+    border-bottom: 1px solid #dbe3ed;
+    text-align: left;
+  }
+
+  th {
+    background: #123b68;
+    color: white;
+  }
+
+  tr:nth-child(even) {
+    background: rgba(235, 243, 252, 0.75);
+  }
+
+  /* Navigation */
+  nav,
+  #sidebar {
+    background: rgba(18, 59, 104, 0.96);
+    color: white;
+  }
+
+  .navbtn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin: 4px 0;
+    text-align: left;
+    background: transparent;
+    color: white;
+  }
+
+  .navbtn:hover,
+  .navbtn.active {
+    background: #285b89;
+  }
+
+  /* Notices and supporting text */
+  .muted,
+  .small {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .notice {
+    padding: 12px;
+    border-radius: 8px;
+    background: #e8f3ff;
+    color: #123b68;
+    margin: 12px 0;
+  }
+
+  /* Footer */
+  footer {
+    margin-top: 35px;
+    padding: 20px;
+    text-align: center;
+    background: rgba(18, 59, 104, 0.94);
+    color: white;
+  }
+
+  /* Utility class: hide inactive screens */
+  .hidden {
+    display: none !important;
+  }
+
+  /* Mobile responsive layout */
+  @media (max-width: 700px) {
+    body {
+      background-attachment: scroll;
+    }
+
+    header h1 {
+      font-size: 23px;
+    }
+
+    .wrap {
+      width: 94%;
+      margin: 14px auto;
+    }
+
+    .auth-card,
+    .panel {
+      padding: 18px;
+    }
+
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .actions button {
+      flex: 1 1 auto;
+    }
+
+    th,
+    td {
+      padding: 9px;
+      font-size: 13px;
+    }
+  }
+</style>
+
 </style>
 </head>
 <body>
