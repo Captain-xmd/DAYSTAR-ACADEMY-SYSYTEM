@@ -17,14 +17,18 @@ main{padding:26px;max-width:1500px;width:100%;margin:auto}.topline{display:flex;
   /* Keep the same school photo visible behind both login and dashboard. */
   html { min-height: 100%; }
   body {
-    min-height: 100vh;
-    background-color: #eaf0f7;
-    background-image: url("images/school-background.jpg");
-    background-size: cover;
-    background-position: center center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-  }
+  background-image:
+    linear-gradient(
+      rgba(255, 255, 255, 0.35),
+      rgba(255, 255, 255, 0.35)
+    ),
+    url("https://i.ibb.co/hpmWggf/school-background.png");
+
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
   /* Let the photo show through the page while keeping text readable. */
   .auth-wrap {
     background: rgba(234, 240, 247,  0.16);
