@@ -17,22 +17,38 @@ main{padding:26px;max-width:1500px;width:100%;margin:auto}.topline{display:flex;
 </style>
 
 <style>
+   /* Keep the same school photo visible behind both login and dashboard. */
+  html { min-height: 100%; }
   body {
-    background-image:
-      linear-gradient(
-        rgba(255, 255, 255, 0.75),
-        rgba(255, 255, 255, 0.75)
-      ),
-      url("https://i.ibb.co/hpmWggf/school-background.png");
-
+    min-height: 100vh;
+    background-color: #eaf0f7;
+    background-image: url("https://i.ibb.co/hpmWggf/school-background.png");
     background-size: cover;
-    background-position: center;
+    background-position: center center;
     background-repeat: no-repeat;
     background-attachment: fixed;
-    min-height: 100vh;
+  }
+  /* Let the photo show through the page while keeping text readable. */
+  .auth-wrap {
+    background: rgba(234, 240, 247,  0.16);
+  }
+  .auth-card {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+  .layout { background: rgba(234, 240, 247, 0.12); }
+  aside {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+  .panel, .stat {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
   }
 </style>
-
 
 <style id="daystar-colourful-inner-theme">
 /* Colourful interior theme: brighter dashboard, forms, class panels and tables */
@@ -89,7 +105,8 @@ td{border-bottom-color:#d4e3f3!important}
 </header>
 <div id="authView" class="auth-wrap">
  <section class="auth-card"><div class="logo">.✦.</div><h2 data-i18n="welcome">Welcome back</h2><p data-i18n="loginHint">Sign in to the school management portal.</p><div id="authMessage" class="notice hidden" role="status"></div>
- <form id="loginForm"><div class="field"><label for="email" data-i18n="email">Email address</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password" data-i18n="password">Password</label><input id="password" type="password" autocomplete="current-password" required minlength="8"></div><button id="loginButton" type="submit" data-i18n="signIn">Sign in</button></form>
+ <div class="field"><label for="loginType">Sign in as</label><select id="loginType"><option value="staff">Staff / Administrator</option><option value="student">Student</option><option value="parent">Parent / Guardian</option></select></div>
+ <form id="loginForm"><div class="field" id="emailField"><label for="email" data-i18n="email">Email address</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label for="password" data-i18n="password">Password</label><input id="password" type="password" autocomplete="current-password" required minlength="8"></div><p id="studentLoginHint" class="small muted hidden">Students sign in using their registered email address and password. Student access is read-only and shows only results linked to their school profile.</p><button id="loginButton" type="submit" data-i18n="signIn">Sign in</button></form>
  <button id="showRegister" class="btn-light" data-i18n="createAccount">Request an account</button><form id="registerForm" class="hidden"><div class="field"><label data-i18n="fullName">Full name</label><input id="regName" required autocomplete="name"></div><div class="field"><label data-i18n="email">Email address</label><input id="regEmail" type="email" required></div><div class="field"><label data-i18n="password">Password</label><input id="regPassword" type="password" required minlength="8"></div><button type="submit" data-i18n="requestAccount">Submit account request</button><button type="button" id="backLogin" class="btn-light" data-i18n="backToLogin">Back to sign in</button></form>
  <p class="small" style="margin-top:20px" data-i18n="privacy">Your access is controlled by your assigned school role.</p></section>
 </div>
@@ -139,19 +156,47 @@ function authMessage(text,error=true){const el=$('authMessage');el.textContent=t
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function role(){return profile?.role||'pending'}
 function allowed(roles){return roles.split(',').includes(role())}
-function guardPage(page){const btn=document.querySelector(`[data-page="${page}"]`);return page==='dashboard'||(btn&&!btn.classList.contains('hidden'))}
+function guardPage(page){if(['student','parent'].includes(role()))return page==='results';const btn=document.querySelector(`[data-page="${page}"]`);return page==='dashboard'||(btn&&!btn.classList.contains('hidden'))}
 function showPage(page){if(!guardPage(page)){message('Your assigned role cannot open this section.','error');page='dashboard'}activePage=page;document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(`page-${page}`)?.classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('pageTitle').textContent=tr(page==='results'?'results':page);const subtitles={dashboard:'A clear view of your school.',students:'Register, search and manage student records.',attendance:'Daily attendance and class records.',results:'Assessment records and academic performance.',fees:'School fee entries in Kenyan shillings.',staff:'School staff directory.',announcements:'School notices and updates.',reports:'Export permitted records.',accounts:'Manage access to the school portal.'};$('pageSubtitle').textContent=subtitles[page]||'';$('sidebar').classList.remove('open');}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));$('mobileMenu').onclick=()=>$('sidebar').classList.toggle('open');
 function setAuthView(signedIn){$('authView').classList.toggle('hidden',signedIn);$('appView').classList.toggle('hidden',!signedIn);$('signOut').classList.toggle('hidden',!signedIn)}
 function noConfig(){setAuthView(false);authMessage('Setup required: add your Supabase project URL and anon/publishable key in index.html, then apply the SQL migration. No credentials are preconfigured.')}
 $('showRegister').onclick=()=>{$('loginForm').classList.add('hidden');$('showRegister').classList.add('hidden');$('registerForm').classList.remove('hidden');$('authMessage').classList.add('hidden')};
 $('backLogin').onclick=()=>{$('registerForm').classList.add('hidden');$('loginForm').classList.remove('hidden');$('showRegister').classList.remove('hidden');$('authMessage').classList.add('hidden')};
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!supabase)return noConfig();const b=$('loginButton');b.disabled=true;try{const {error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await boot()}catch(err){const detail=err?.message||String(err);authMessage(detail.toLowerCase().includes('failed to fetch')?'Failed to reach Supabase. Check internet access and open https://ydoowtjkyicplzgzqwlb.supabase.co/auth/v1/health in another tab. If it does not open, check the project URL/network; if it opens, inspect the browser Network tab for the /auth/v1/token request.':detail)}finally{b.disabled=false}});
+$('loginType').addEventListener('change',()=>{const studentMode=$('loginType').value!=='staff';$('emailField').classList.remove('hidden');$('studentLoginHint').classList.toggle('hidden',!studentMode);$('email').required=true;$('showRegister').classList.toggle('hidden',studentMode);$('registerForm').classList.add('hidden');$('loginForm').classList.remove('hidden');$('authMessage').classList.add('hidden')});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!supabase)return noConfig();const b=$('loginButton');b.disabled=true;try{const mode=$('loginType').value;const loginEmail=$('email').value.trim();if(!loginEmail)throw new Error('Enter your registered email address.');const {error}=await supabase.auth.signInWithPassword({email:loginEmail,password:$('password').value});if(error)throw error;await boot(mode)}catch(err){authMessage(err.message)}finally{b.disabled=false}});
 $('registerForm').addEventListener('submit',async e=>{e.preventDefault();if(!supabase)return noConfig();try{const {data,error}=await supabase.auth.signUp({email:$('regEmail').value.trim(),password:$('regPassword').value,options:{data:{full_name:$('regName').value.trim()}}});if(error)throw error;authMessage(data.session?'Account created. Your access awaits administrator approval.':'Request submitted. Check your email if confirmation is enabled; an administrator must assign your role.',false);$('registerForm').reset()}catch(err){authMessage(err.message)}});
 $('signOut').onclick=async()=>{if(supabase)await supabase.auth.signOut();session=null;profile=null;setAuthView(false);$('loginForm').reset()};
-async function boot(){if(!supabase)return noConfig();const {data:{session:s}}=await supabase.auth.getSession();session=s;if(!session){setAuthView(false);return}const {data:p,error}=await supabase.from('profiles').select('id,full_name,role,active').eq('id',session.user.id).maybeSingle();if(error){setAuthView(false);authMessage('Could not load your access profile. Check the database migration and access policies.');return}profile=p;if(!profile||!profile.active||profile.role==='pending'){setAuthView(false);authMessage('Your account is awaiting administrator approval. Contact the school administrator.');return}setAuthView(true);$('userName').textContent=profile.full_name||session.user.email;$('userRole').textContent=role().replaceAll('_',' ');$('rolePill').textContent=role().replaceAll('_',' ').toUpperCase();document.querySelectorAll('.navbtn[data-roles]').forEach(b=>b.classList.toggle('hidden',!allowed(b.dataset.roles)));await loadAll();showPage(activePage)}
+async function boot(loginMode){if(!supabase)return noConfig();const {data:{session:s}}=await supabase.auth.getSession();session=s;if(!session){setAuthView(false);return}const {data:p,error}=await supabase.from('profiles').select('id,full_name,role,active,admission_no').eq('id',session.user.id).maybeSingle();if(error){setAuthView(false);authMessage('Could not load your access profile. Check the database migration and access policies.');return}profile=p;if(!profile||!profile.active||profile.role==='pending'){setAuthView(false);authMessage('Your account is awaiting administrator approval. Contact the school administrator.');return}if(loginMode==='student'&&profile.role!=='student'){await supabase.auth.signOut();session=null;profile=null;setAuthView(false);authMessage('This account is not registered as a student. Contact the school administrator.');return}
+if(loginMode==='parent'&&profile.role!=='parent'&&profile.role!=='student'){await supabase.auth.signOut();session=null;profile=null;setAuthView(false);authMessage('This account is not registered for student/parent access. Contact the school administrator.');return}
+setAuthView(true);if(['student','parent'].includes(role())){ $('resultForm').closest('.panel').classList.add('hidden'); $('announcementForm').closest('.panel').classList.add('hidden'); }else{ $('resultForm').closest('.panel').classList.remove('hidden'); $('announcementForm').closest('.panel').classList.remove('hidden'); }$('userName').textContent=profile.full_name||session.user.email;$('userRole').textContent=role().replaceAll('_',' ');$('rolePill').textContent=role().replaceAll('_',' ').toUpperCase();document.querySelectorAll('.navbtn[data-roles]').forEach(b=>b.classList.toggle('hidden',!allowed(b.dataset.roles)));
+if(['student','parent'].includes(role())){document.querySelectorAll('.navbtn').forEach(b=>{const permitted=['results'].includes(b.dataset.page);b.classList.toggle('hidden',!permitted)});document.querySelectorAll('[data-go]').forEach(b=>b.classList.add('hidden'));document.querySelectorAll('[data-export]').forEach(b=>b.classList.add('hidden'));activePage='results'}
+await loadAll();showPage(activePage)}
 async function getRows(table,select='*',order='created_at'){let q=supabase.from(table).select(select);if(order)q=q.order(order,{ascending:false});const {data,error}=await q.limit(500);if(error)throw error;return data||[]}
-async function loadAll(){try{cache.students=await getRows('students','id,admission_no,full_name,grade,stream,guardian_name,guardian_phone','created_at');cache.attendance=await getRows('attendance','id,student_id,attendance_date,status,notes','created_at');cache.results=await getRows('assessment_results','id,student_id,subject,term,academic_year,marks,teacher_comment','created_at');cache.fees=allowed('super_admin,bursar,principal')?await getRows('payments','id,student_id,amount_kes,method,reference,paid_on','created_at'):[];cache.staff=allowed('super_admin,principal')?await getRows('staff','id,staff_no,full_name,job_title,email,phone','created_at'):[];cache.announcements=await getRows('announcements','id,title,body,created_at','created_at');cache.accounts=role()==='super_admin'?await getRows('profiles','id,full_name,role,active,email','created_at'):[];renderAll()}catch(e){message('Could not load records: '+e.message,'error')}}
+async function loadAll(){try{
+if(['student','parent'].includes(role())){
+ const admissionNo=profile?.admission_no;
+ if(!admissionNo)throw new Error('No admission number is linked to this account. Ask the school administrator to link this login to the correct student.');
+ if(role()==='student'){
+  // Student accounts can view every student's exam results, but the page remains read-only.
+  const [{data:allStudents,error:studentError},{data:allResults,error:resultsError}]=await Promise.all([
+   supabase.from('students').select('id,admission_no,full_name,grade,stream').order('full_name',{ascending:true}),
+   supabase.from('assessment_results').select('id,student_id,subject,term,academic_year,marks,teacher_comment,created_at').order('academic_year',{ascending:false}).order('term',{ascending:true}).order('created_at',{ascending:false})
+  ]);
+  if(studentError)throw studentError;if(resultsError)throw resultsError;
+  cache.students=allStudents||[];cache.results=allResults||[];
+ }else{
+  // Parent access remains limited to the linked student.
+  const {data:student,error:studentError}=await supabase.from('students').select('id,admission_no,full_name,grade,stream').eq('admission_no',admissionNo).maybeSingle();
+  if(studentError)throw studentError;
+  if(!student)throw new Error('No student record matches the admission number linked to this account.');
+  cache.students=[student];
+  const {data:studentResults,error:resultsError}=await supabase.from('assessment_results').select('id,student_id,subject,term,academic_year,marks,teacher_comment,created_at').eq('student_id',student.id).order('academic_year',{ascending:false}).order('term',{ascending:true}).order('created_at',{ascending:false});
+  if(resultsError)throw resultsError;cache.results=studentResults||[];
+ }
+ cache.attendance=[];cache.fees=[];cache.staff=[];cache.announcements=[];cache.accounts=[];renderAll();return;
+}
+cache.students=await getRows('students','id,admission_no,full_name,grade,stream,guardian_name,guardian_phone','created_at');cache.attendance=await getRows('attendance','id,student_id,attendance_date,status,notes','created_at');cache.results=await getRows('assessment_results','id,student_id,subject,term,academic_year,marks,teacher_comment','created_at');cache.fees=allowed('super_admin,bursar,principal')?await getRows('payments','id,student_id,amount_kes,method,reference,paid_on','created_at'):[];cache.staff=allowed('super_admin,principal')?await getRows('staff','id,staff_no,full_name,job_title,email,phone','created_at'):[];cache.announcements=await getRows('announcements','id,title,body,created_at','created_at');cache.accounts=role()==='super_admin'?await getRows('profiles','id,full_name,role,active,email','created_at'):[];renderAll()}catch(e){message('Could not load records: '+e.message,'error')}}
 function studentLabel(id){const s=cache.students.find(x=>x.id===id);return s?`${s.full_name} (${s.admission_no})`:'Unknown student'}
 const SCHOOL_CLASSES=['PP1','PP2','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6','Grade 7','Grade 8','Grade 9'];
 let selectedStudentClass='';
@@ -166,6 +211,7 @@ tableRows('attendanceRows',cache.attendance,[a=>esc(a.attendance_date),a=>esc(st
 tableRows('resultRows',cache.results,[r=>esc(studentLabel(r.student_id)),r=>esc(r.subject),r=>esc(`${r.term} ${r.academic_year}`),r=>esc(r.marks),r=>esc(r.teacher_comment||'—')]);
 tableRows('feeRows',cache.fees,[f=>esc(f.paid_on),f=>esc(studentLabel(f.student_id)),f=>Number(f.amount_kes).toLocaleString('en-KE',{style:'currency',currency:'KES'}),f=>esc(f.method),f=>esc(f.reference)]);
 tableRows('staffRows',cache.staff,[t=>esc(t.staff_no),t=>esc(t.full_name),t=>esc(t.job_title),t=>esc(t.email||'—')]);
+if(['student','parent'].includes(role())){const resultForm=$('resultForm');if(resultForm)resultForm.closest('.panel').classList.add('hidden');const studentForm=$('studentForm');if(studentForm)studentForm.closest('.panel').classList.add('hidden')}
 $('announcementList').innerHTML=cache.announcements.length?cache.announcements.map(n=>`<div class="panel"><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p><p class="muted small">${new Date(n.created_at).toLocaleString()}</p></div>`):'<div class="panel empty">No announcements yet.</div>';
 tableRows('accountRows',cache.accounts,[u=>esc(u.full_name||'—'),u=>esc(u.email||'—'),u=>`<span class="pill">${esc(u.role)}</span>`,u=>u.active?'<span class="pill green">Active</span>':'<span class="pill orange">Pending / disabled</span>'])}
 async function insert(table,values){const {error}=await supabase.from(table).insert(values);if(error)throw error;message('Record saved successfully.','success');await loadAll()}
