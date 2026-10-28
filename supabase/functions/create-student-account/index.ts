@@ -1,6 +1,6 @@
-// Supabase Edge Function: create-student-account
-// Deploy as supabase/functions/create-student-account/index.ts
-// Required secrets: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (set server-side only).
+// Daystar Academy Lukolis — create-student-account
+// Deploy at: supabase/functions/create-student-account/index.ts
+// Required server-side secrets: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -28,9 +28,12 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
 
-  const url = Deno.env.get("https://ydoowtjkyicplzgzqwlb.supabase.co");
-  const serviceKey = Deno.env.get("sb_secret_Q6lUI-efwt2iO4HAxPyrww_IUCOvaEr");
-  if (!url || !serviceKey) return json({ error: "Server function is not configured." }, 500);
+  // Read secret NAMES, never secret values.
+  const url = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!url || !serviceKey) {
+    return json({ error: "Server function is not configured. Check its server-side secrets." }, 500);
+  }
 
   const authHeader = req.headers.get("Authorization");
   if (!authHeader) return json({ error: "Sign in as Super Admin first." }, 401);
@@ -40,7 +43,9 @@ Deno.serve(async (req) => {
   });
   const token = authHeader.replace(/^Bearer\s+/i, "");
   const { data: userData, error: userError } = await adminClient.auth.getUser(token);
-  if (userError || !userData.user) return json({ error: "Your session is invalid. Sign in again." }, 401);
+  if (userError || !userData.user) {
+    return json({ error: "Your session is invalid. Sign in again." }, 401);
+  }
 
   const { data: caller, error: callerError } = await adminClient
     .from("profiles")
@@ -52,7 +57,8 @@ Deno.serve(async (req) => {
   }
 
   let body: any;
-  try { body = await req.json(); } catch { return json({ error: "Invalid request body." }, 400); }
+  try { body = await req.json(); }
+  catch { return json({ error: "Invalid request body." }, 400); }
 
   const full_name = String(body.full_name ?? "").trim();
   const emailInput = String(body.email ?? "").trim();
@@ -69,11 +75,19 @@ Deno.serve(async (req) => {
   if (password.length < 8) return json({ error: "Password must be at least 8 characters." }, 400);
 
   let email: string;
-  try { email = normalizeEmail(emailInput); } catch (e) { return json({ error: String(e) }, 400); }
+  try { email = normalizeEmail(emailInput); }
+  catch (e) { return json({ error: e instanceof Error ? e.message : "Invalid email." }, 400); }
 
-  const { data: existingEmail, error: existingEmailError } = await adminClient.from("profiles").select("id").ilike("email", email).maybeSingle();
+  const { data: existingAuth, error: authLookupError } = await adminClient.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  if (authLookupError) return json({ error: "Could not check existing login emails: " + authLookupError.message }, 500);
+  if (existingAuth.users.some((u) => (u.email || "").toLowerCase() === email)) {
+    return json({ error: "That email address already has a Supabase login." }, 409);
+  }
+
+  const { data: existingEmail, error: existingEmailError } = await adminClient
+    .from("profiles").select("id").ilike("email", email).maybeSingle();
   if (existingEmailError) return json({ error: "Could not check existing email: " + existingEmailError.message }, 500);
-  if (existingEmail) return json({ error: "That email address is already linked to an account." }, 409);
+  if (existingEmail) return json({ error: "That email address is already linked to a profile." }, 409);
 
   const { data: existingStudent, error: existingError } = await adminClient
     .from("students").select("id").eq("admission_no", admission_no).maybeSingle();
@@ -86,9 +100,12 @@ Deno.serve(async (req) => {
   if (existingProfile) return json({ error: "A login is already linked to that admission number." }, 409);
 
   const { data: created, error: createError } = await adminClient.auth.admin.createUser({
-    email, password, email_confirm: true, user_metadata: { full_name, admission_no, account_type: "student" },
+    email, password, email_confirm: true,
+    user_metadata: { full_name, admission_no, account_type: "student" },
   });
-  if (createError || !created.user) return json({ error: createError?.message || "Could not create authentication account." }, 400);
+  if (createError || !created.user) {
+    return json({ error: createError?.message || "Could not create authentication account." }, 400);
+  }
 
   const authId = created.user.id;
   const { error: insertProfileError } = await adminClient.from("profiles").insert({
