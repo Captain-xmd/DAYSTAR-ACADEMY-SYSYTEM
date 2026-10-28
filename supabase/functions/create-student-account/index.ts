@@ -16,10 +16,12 @@ function json(body: unknown, status = 200) {
   });
 }
 
-function loginEmail(admission: string) {
-  const normalized = admission.toLowerCase().replace(/[^a-z0-9._-]/g, "");
-  if (!normalized) throw new Error("Enter a valid admission number.");
-  return `${normalized}@students.daystaracademylukolis.com`;
+function normalizeEmail(value: string) {
+  const email = value.trim().toLowerCase();
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error("Enter a valid student email address.");
+  }
+  return email;
 }
 
 Deno.serve(async (req) => {
@@ -53,6 +55,7 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ error: "Invalid request body." }, 400); }
 
   const full_name = String(body.full_name ?? "").trim();
+  const emailInput = String(body.email ?? "").trim();
   const admission_no = String(body.admission_no ?? "").trim();
   const grade = String(body.grade ?? "").trim();
   const password = String(body.password ?? "");
@@ -66,7 +69,11 @@ Deno.serve(async (req) => {
   if (password.length < 8) return json({ error: "Password must be at least 8 characters." }, 400);
 
   let email: string;
-  try { email = loginEmail(admission_no); } catch (e) { return json({ error: String(e) }, 400); }
+  try { email = normalizeEmail(emailInput); } catch (e) { return json({ error: String(e) }, 400); }
+
+  const { data: existingEmail, error: existingEmailError } = await adminClient.from("profiles").select("id").ilike("email", email).maybeSingle();
+  if (existingEmailError) return json({ error: "Could not check existing email: " + existingEmailError.message }, 500);
+  if (existingEmail) return json({ error: "That email address is already linked to an account." }, 409);
 
   const { data: existingStudent, error: existingError } = await adminClient
     .from("students").select("id").eq("admission_no", admission_no).maybeSingle();
