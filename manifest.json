@@ -1,17 +1,25 @@
+
 {
+  "id": "/",
   "name": "Daystar Academy Lukolis",
-  "short_name": "Daystar Academy",
+  "short_name": "Daystar",
   "description": "Daystar Academy Lukolis School Management System",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#ffffff",
   "theme_color": "#123b70",
   "icons": [
     {
-      "src": "https://i.ibb.co/1tHRsGYC/Graduation-cap-symbol-of-education-illustration-design-Premium-Vector.jpg",
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/png"
     }
   ]
 }
