@@ -58,6 +58,32 @@ main{padding:26px;max-width:1500px;width:100%;margin:auto}.topline{display:flex;
     -webkit-backdrop-filter: blur(3px);
   }
 </style>
+   <script>
+let deferredInstallPrompt = null;
+
+const installButton = document.getElementById("installAppButton");
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  installButton.hidden = false;
+});
+
+installButton.addEventListener("click", async () => {
+  if (!deferredInstallPrompt) return;
+
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+
+  deferredInstallPrompt = null;
+  installButton.hidden = true;
+});
+
+window.addEventListener("appinstalled", () => {
+  installButton.hidden = true;
+  deferredInstallPrompt = null;
+});
+</script>
 
 
 <style id="daystar-colourful-inner-theme">
