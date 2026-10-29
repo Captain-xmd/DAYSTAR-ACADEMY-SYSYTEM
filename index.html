@@ -1,23 +1,12 @@
 <!doctype html>
 <html lang="en">
 <head>
- <link rel="manifest" href="/manifest.json">
-<link rel="icon" type="image/jpeg"
-href="https://i.ibb.co/1tHRsGYC/Graduation-cap-symbol-of-education-illustration-design-Premium-Vector.jpg">
-<title>Daystar Academy Lukolis</title>
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#123b70">
-<meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#123b70">
-<link rel="icon" href="/icons/icon-192.png" type="image/png">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#123b68">
 <title>Daystar Academy Lukolis | School Management</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#123b68;--navy2:#0a294a;--green:#198754;--mint:#e8f6ee;--gold:#eab94e;--bg:#f4f7fb;--ink:#182b42;--muted:#718096;--line:#e4eaf1;--white:#fff;--shadow:0 12px 36px #142c4810}
-[hidden],.hidden{display:none!important}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;background:var(--navy);color:#fff;padding:11px 15px;font-weight:700;transition:.18s}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:disabled{opacity:.55;cursor:not-allowed;transform:none}.btn-light{background:#eaf0f7;color:var(--navy)}.btn-green{background:var(--green)}.btn-danger{background:#b42332}.muted{color:var(--muted)}.small{font-size:12px}.hidden{display:none!important}
 header{height:74px;background:var(--navy2);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 26px;border-bottom:3px solid var(--gold);position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:12px}.logo{width:43px;height:43px;border-radius:13px;background:var(--gold);color:var(--navy2);display:grid;place-items:center;font-weight:900;font-family:Manrope;font-size:18px}.brand h1{font:800 16px Manrope;margin:0;letter-spacing:.2px}.brand p{margin:3px 0 0;font-size:11px;color:#cbd8e7}.header-actions{display:flex;align-items:center;gap:9px}.header-actions select{width:auto;background:#fff;padding:8px;border:0;border-radius:8px}
 .layout{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:calc(100vh - 74px)}aside{background:#fff;border-right:1px solid var(--line);padding:20px 14px}.side-label{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#9aa7b7;padding:8px 12px}.navbtn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:transparent;color:#52657a;margin:3px 0;padding:12px;border-radius:10px;font-weight:600}.navbtn:hover,.navbtn.active{background:#eaf2fb;color:var(--navy);transform:none}.navbtn span{width:22px;text-align:center}.side-bottom{margin-top:26px;border-top:1px solid var(--line);padding:16px 10px;font-size:12px;color:var(--muted)}
@@ -60,32 +49,6 @@ main{padding:26px;max-width:1500px;width:100%;margin:auto}.topline{display:flex;
     -webkit-backdrop-filter: blur(3px);
   }
 </style>
-   <script>
-let deferredInstallPrompt = null;
-
-const installButton = document.getElementById("installAppButton");
-
-window.addEventListener("beforeinstallprompt", (event) => {
-  event.preventDefault();
-  deferredInstallPrompt = event;
-  installButton.hidden = false;
-});
-
-installButton.addEventListener("click", async () => {
-  if (!deferredInstallPrompt) return;
-
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
-
-  deferredInstallPrompt = null;
-  installButton.hidden = true;
-});
-
-window.addEventListener("appinstalled", () => {
-  installButton.hidden = true;
-  deferredInstallPrompt = null;
-});
-</script>
 
 
 <style id="daystar-colourful-inner-theme">
@@ -156,7 +119,7 @@ td{border-bottom-color:#d4e3f3!important}
 <button class="navbtn" data-page="results" data-roles="super_admin,principal,teacher"><span>▤</span><b data-i18n="results">Academic results</b></button>
 <button class="navbtn" data-page="fees" data-roles="super_admin,bursar,principal"><span>◈</span><b data-i18n="fees">School fees</b></button>
 <button class="navbtn" data-page="staff" data-roles="super_admin,principal"><span>♧</span><b data-i18n="staff">Staff</b></button>
-<button class="navbtn" data-page="announcements"><span>◉</span><b data-i18n="announcements">Announcements</b></button>
+<button class="navbtn" data-page="announcements" data-roles="super_admin,principal,secretary,teacher,student,parent,bursar"><span>◉</span><b data-i18n="announcements">Announcements</b></button>
 <button class="navbtn" data-page="reports" data-roles="super_admin,principal,bursar"><span>▥</span><b data-i18n="reports">Reports</b></button>
 <button class="navbtn" data-page="accounts" data-roles="super_admin"><span>⚙</span><b data-i18n="accounts">User access</b></button>
 <div class="side-bottom"><strong id="userName">School user</strong><br><span id="userRole">Pending access</span><p data-i18n="schoolYear">Academic year · 2026</p></div></aside>
@@ -170,7 +133,7 @@ td{border-bottom-color:#d4e3f3!important}
 <section id="page-attendance" class="page hidden"><div class="panel"><h3 data-i18n="recordAttendance">Record attendance</h3><form id="attendanceForm"><div class="formgrid"><div class="field"><label>Class section</label><select id="aClass"><option value="">All classes</option></select></div><div class="field"><label data-i18n="student">Student</label><select id="aStudent" required></select></div><div class="field"><label data-i18n="date">Date</label><input id="aDate" type="date" required></div><div class="field"><label data-i18n="status">Status</label><select id="aStatus"><option>Present</option><option>Absent</option><option>Late</option><option>Excused</option></select></div><div class="field"><label data-i18n="notes">Notes</label><input id="aNotes"></div></div><div class="form-actions"><button type="submit" data-i18n="save">Save record</button></div></form></div><div class="panel"><h3 data-i18n="attendanceHistory">Attendance history</h3><div class="table-wrap"><table><thead><tr><th data-i18n="date">Date</th><th data-i18n="student">Student</th><th data-i18n="status">Status</th><th data-i18n="notes">Notes</th></tr></thead><tbody id="attendanceRows"></tbody></table></div></div></section>
 <section id="page-results" class="page hidden"><div class="panel"><h3 data-i18n="enterResult">Enter assessment result</h3><form id="resultForm"><div class="formgrid"><div class="field"><label>Class section</label><select id="rClass"><option value="">All classes</option></select></div><div class="field"><label data-i18n="student">Student</label><select id="rStudent" required></select></div><div class="field"><label data-i18n="subject">Subject / learning area</label><select id="rSubject" required><option value="">Choose subject</option></select></div><div class="field"><label data-i18n="term">Term</label><select id="rTerm"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div><div class="field"><label data-i18n="year">Year</label><input id="rYear" type="number" value="2026" min="2000" max="2100" required></div><div class="field"><label data-i18n="marks">Marks (0–100)</label><input id="rMarks" type="number" min="0" max="100" required></div><div class="field"><label data-i18n="comment">Teacher comment</label><input id="rComment"></div></div><div class="form-actions"><button type="submit" data-i18n="save">Save result</button></div></form></div><div class="panel"><h3 data-i18n="resultsHistory">Results history</h3><p class="muted small">Results are grouped by grade, with each subject displayed in its own column.</p><div id="resultGradeTables"></div></div></section>
 <section id="page-fees" class="page hidden"><div class="panel"><h3 data-i18n="recordPayment">Record school fee payment</h3><form id="feeForm"><div class="formgrid"><div class="field"><label data-i18n="student">Student</label><select id="fStudent" required></select></div><div class="field"><label data-i18n="amountKes">Amount (KES)</label><input id="fAmount" type="number" min="1" step=".01" required></div><div class="field"><label data-i18n="method">Payment method</label><select id="fMethod"><option>Cash</option><option>M-Pesa</option><option>Bank</option><option>Other</option></select></div><div class="field"><label data-i18n="reference">Receipt / reference</label><input id="fReference" required></div><div class="field"><label data-i18n="date">Date</label><input id="fDate" type="date" required></div></div><div class="form-actions"><button type="submit" data-i18n="savePayment">Save payment</button></div><p class="muted small" data-i18n="paymentHint">This records a payment entry only; it does not verify M-Pesa or bank transactions.</p></form></div><div class="panel"><h3 data-i18n="paymentHistory">Payment history</h3><div class="table-wrap"><table><thead><tr><th data-i18n="date">Date</th><th data-i18n="student">Student</th><th data-i18n="amountKes">Amount (KES)</th><th data-i18n="method">Method</th><th data-i18n="reference">Reference</th></tr></thead><tbody id="feeRows"></tbody></table></div></div></section>
-<section id="page-staff" class="page hidden"><div class="panel"><h3 data-i18n="addStaff">Add staff profile</h3><form id="staffForm"><div class="formgrid"><div class="field"><label data-i18n="fullName">Full name</label><input id="tName" required></div><div class="field"><label data-i18n="staffNo">Staff number</label><input id="tNumber" required></div><div class="field"><label data-i18n="jobTitle">Job title</label><input id="tTitle" required></div><div class="field"><label data-i18n="email">Email address</label><input id="tEmail" type="email"></div><div class="field"><label data-i18n="phone">Phone</label><input id="tPhone"></div></div><div class="form-actions"><button type="submit" data-i18n="save">Save profile</button></div></form></div><div class="panel"><h3 data-i18n="staffDirectory">Staff directory</h3><div class="table-wrap"><table><thead><tr><th data-i18n="staffNo">Staff number</th><th data-i18n="fullName">Full name</th><th data-i18n="jobTitle">Job title</th><th data-i18n="email">Email</th></tr></thead><tbody id="staffRows"></tbody></table></div></div></section>
+<section id="page-staff" class="page hidden"><div class="panel"><h3 data-i18n="addStaff">Add staff profile</h3><form id="staffForm"><div class="formgrid"><div class="field"><label data-i18n="fullName">Full name</label><input id="tName" required></div><div class="field"><label data-i18n="staffNo">Staff number</label><input id="tNumber" required></div><div class="field"><label data-i18n="jobTitle">Job title</label><input id="tTitle" required></div><div class="field"><label data-i18n="email">Email address</label><input id="tEmail" type="email"></div><div class="field"><label data-i18n="phone">Phone</label><input id="tPhone"></div></div><div class="form-actions"><button type="submit" data-i18n="save">Save profile</button></div></form></div><div class="panel"><h3 data-i18n="staffDirectory">Staff directory</h3><div class="table-wrap"><table><thead><tr><th data-i18n="staffNo">Staff number</th><th data-i18n="fullName">Full name</th><th data-i18n="jobTitle">Job title</th><th data-i18n="email">Email</th><th data-i18n="actions">Actions</th></tr></thead><tbody id="staffRows"></tbody></table></div></div></section>
 <section id="page-announcements" class="page hidden"><div class="panel"><h3 data-i18n="publishAnnouncement">Publish announcement</h3><form id="announcementForm"><div class="field"><label data-i18n="title">Title</label><input id="nTitle" required></div><div class="field"><label data-i18n="message">Message</label><textarea id="nBody" required></textarea></div><div class="form-actions"><button type="submit" data-i18n="publish">Publish</button></div></form></div><div id="announcementList"></div></section>
 <section id="page-reports" class="page hidden"><div class="panel"><h3 data-i18n="reportsExports">Reports & exports</h3><p class="muted" data-i18n="exportHint">Export data available to your role as CSV for spreadsheet review.</p><div class="form-actions"><button data-export="students" data-i18n="exportStudents">Export students CSV</button><button data-export="attendance" class="btn-light" data-i18n="exportAttendance">Export attendance CSV</button><button data-export="results" class="btn-light" data-i18n="exportResults">Export results CSV</button><button data-export="fees" class="btn-light" data-i18n="exportFees">Export fee payments CSV</button></div></div></section>
 <section id="page-accounts" class="page hidden">
@@ -208,7 +171,7 @@ function allowed(roles){return roles.split(',').includes(role())}
 function guardPage(page){const btn=document.querySelector(`[data-page="${page}"]`);return page==='dashboard'||(btn&&!btn.classList.contains('hidden'))}
 function showPage(page){if(role()==='student'&&page!=='results'){message('Student accounts can only view academic results.','error');page='results'}if(!guardPage(page)){message('Your assigned role cannot open this section.','error');page='dashboard'}activePage=page;document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(`page-${page}`)?.classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('pageTitle').textContent=tr(page==='results'?'results':page);const subtitles={dashboard:'A clear view of your school.',students:'Register, search and manage student records.',attendance:'Daily attendance and class records.',results:'Assessment records and academic performance.',fees:'School fee entries in Kenyan shillings.',staff:'School staff directory.',announcements:'School notices and updates.',reports:'Export permitted records.',accounts:'Manage access to the school portal.'};$('pageSubtitle').textContent=subtitles[page]||'';$('sidebar').classList.remove('open');}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));$('mobileMenu').onclick=()=>$('sidebar').classList.toggle('open');
-function setAuthView(signedIn){const auth=$('authView'),app=$('appView');auth.classList.toggle('hidden',signedIn);app.classList.toggle('hidden',!signedIn);auth.hidden=!!signedIn;app.hidden=!signedIn;auth.setAttribute('aria-hidden',String(!!signedIn));app.setAttribute('aria-hidden',String(!signedIn));$('signOut').classList.toggle('hidden',!signedIn)}
+function setAuthView(signedIn){$('authView').classList.toggle('hidden',signedIn);$('appView').classList.toggle('hidden',!signedIn);$('signOut').classList.toggle('hidden',!signedIn)}
 function noConfig(){setAuthView(false);authMessage('Setup required: add your Supabase project URL and anon/publishable key in index.html, then apply the SQL migration. No credentials are preconfigured.')}
 $('showRegister').onclick=()=>{$('loginForm').classList.add('hidden');$('showRegister').classList.add('hidden');$('registerForm').classList.remove('hidden');$('authMessage').classList.add('hidden')};
 $('backLogin').onclick=()=>{$('registerForm').classList.add('hidden');$('loginForm').classList.remove('hidden');$('showRegister').classList.remove('hidden');$('authMessage').classList.add('hidden')};
@@ -221,7 +184,7 @@ $('signOut').onclick=async()=>{if(supabase)await supabase.auth.signOut();session
 async function boot(loginMode){if(!supabase)return noConfig();const {data:{session:s}}=await supabase.auth.getSession();session=s;if(!session){setAuthView(false);return}const {data:p,error}=await supabase.from('profiles').select('id,full_name,role,active,admission_no').eq('id',session.user.id).maybeSingle();if(error){setAuthView(false);authMessage('Could not load your access profile. Check the database migration and access policies.');return}profile=p;if(!profile||!profile.active||profile.role==='pending'){setAuthView(false);authMessage('Your account is awaiting administrator approval. Contact the school administrator.');return}if(loginMode==='student'&&profile.role!=='student'){await supabase.auth.signOut();session=null;profile=null;setAuthView(false);authMessage('This account is not registered as a student. Contact the school administrator.');return}
 if(loginMode==='parent'&&profile.role!=='parent'&&profile.role!=='student'){await supabase.auth.signOut();session=null;profile=null;setAuthView(false);authMessage('This account is not registered for student/parent access. Contact the school administrator.');return}
 setAuthView(true);$('userName').textContent=profile.full_name||session.user.email;$('userRole').textContent=role().replaceAll('_',' ');$('rolePill').textContent=role().replaceAll('_',' ').toUpperCase();document.querySelectorAll('.navbtn[data-roles]').forEach(b=>b.classList.toggle('hidden',!allowed(b.dataset.roles)));
-if(role()==='student'){document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('hidden',b.dataset.page!=='results'));document.querySelectorAll('[data-go]').forEach(b=>b.classList.add('hidden'));activePage='results'} else if(role()==='parent'){document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('hidden',!['results','announcements'].includes(b.dataset.page)));document.querySelectorAll('[data-go]').forEach(b=>b.classList.add('hidden'));activePage='results'}
+if(role()==='student'){document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('hidden',!['results','announcements'].includes(b.dataset.page)));document.querySelectorAll('[data-page="staff"]').forEach(b=>b.classList.add('hidden'));document.querySelectorAll('[data-go]').forEach(b=>b.classList.add('hidden'));activePage='results'} else if(role()==='parent'){document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('hidden',!['results','announcements'].includes(b.dataset.page)));document.querySelectorAll('[data-go]').forEach(b=>b.classList.add('hidden'));activePage='results'}
 await loadAll();showPage(activePage)}
 async function getRows(table,select='*',order='created_at'){let q=supabase.from(table).select(select);if(order)q=q.order(order,{ascending:false});const {data,error}=await q.limit(500);if(error)throw error;return data||[]}
 async function loadAll(){try{
@@ -285,41 +248,26 @@ function renderResultsByGrade(){
  host.innerHTML=gradeOrder.map(grade=>{
   const gradeResults=cache.results.filter(r=>cache.students.find(s=>s.id===r.student_id)?.grade===grade);
   if(!gradeResults.length)return '';
-  const groups=new Map();
+  const keys=new Map();
   gradeResults.forEach(r=>{
-   const term=String(r.term||'—'),year=String(r.academic_year??'—'),groupKey=year+'|'+term;
-   if(!groups.has(groupKey))groups.set(groupKey,{term,year,students:new Map()});
-   const group=groups.get(groupKey),key=String(r.student_id);
-   if(!group.students.has(key))group.students.set(key,{student_id:r.student_id,marks:{}});
-   group.students.get(key).marks[String(r.subject||'').trim()]=r.marks??'—';
+   const key=[r.student_id,r.term||'',r.academic_year??''].join('|');
+   if(!keys.has(key))keys.set(key,{student_id:r.student_id,term:r.term||'—',year:r.academic_year??'—',marks:{}});
+   keys.get(key).marks[String(r.subject||'').trim()]=r.marks??'—';
   });
-  const termReports=[...groups.values()].sort((a,b)=>a.year.localeCompare(b.year,undefined,{numeric:true})||a.term.localeCompare(b.term,undefined,{numeric:true})).map(group=>{
-   const rows=[...group.students.values()].map(row=>({...row,total:subjects.reduce((sum,sub)=>{const value=row.marks[sub];return value!==undefined&&value!==null&&value!==''&&Number.isFinite(Number(value))?sum+Number(value):sum},0)}))
-    .sort((a,b)=>b.total-a.total||studentLabel(a.student_id).localeCompare(studentLabel(b.student_id)));
-   let position=0,previousTotal=null;
-   rows.forEach((row,index)=>{if(index===0||row.total!==previousTotal)position=index+1;row.position=position;previousTotal=row.total});
-   return `<div class="panel class-report-panel"><h3>${esc(grade)} — ${esc(group.term)} / ${esc(group.year)}</h3><div class="table-wrap"><table><thead><tr><th>Position</th><th>Student</th>${subjects.map(sub=>`<th>${esc(sub)}</th>`).join('')}<th>Total Marks</th></tr></thead><tbody>${rows.map(row=>`<tr><td><strong>${row.position}</strong></td><td>${esc(studentLabel(row.student_id))}</td>${subjects.map(sub=>`<td>${esc(row.marks[sub]??'—')}</td>`).join('')}<td><strong>${row.total}</strong></td></tr>`).join('')}</tbody></table></div><div class="class-report-actions"><button type="button" class="btn-light" data-print-grade="${esc(grade)}">Print / Download Class Report</button></div></div>`;
-  }).join('');
-  return `<h2>${esc(grade)}</h2>${termReports}`;
+  const rows=[...keys.values()].map(row=>({...row,total:subjects.reduce((sum,sub)=>{const value=row.marks[sub];return value!==undefined&&value!==null&&value!==''&&Number.isFinite(Number(value))?sum+Number(value):sum},0)}))
+   .sort((a,b)=>b.total-a.total||studentLabel(a.student_id).localeCompare(studentLabel(b.student_id))||String(a.year).localeCompare(String(b.year))||String(a.term).localeCompare(String(b.term)));
+  return `<div class="panel"><h3>${esc(grade)}</h3><div class="table-wrap"><table><thead><tr><th>Student</th><th>Term / Year</th>${subjects.map(sub=>`<th>${esc(sub)}</th>`).join('')}<th>Total Marks</th></tr></thead><tbody>${rows.map(row=>`<tr><td>${esc(studentLabel(row.student_id))}</td><td>${esc(row.term+' / '+row.year)}</td>${subjects.map(sub=>`<td>${esc(row.marks[sub]??'—')}</td>`).join('')}<td><strong>${row.total}</strong></td></tr>`).join('')}</tbody></table></div></div>`;
  }).join('')||'<div class="empty">No results found for the available grades.</div>';
 }
-function printClassReport(button){
- const panel=button.closest('.class-report-panel');if(!panel)return;
- const report=panel.cloneNode(true);report.querySelector('.class-report-actions')?.remove();
- const title=report.querySelector('h3')?.textContent||'Class';
- const win=window.open('','_blank');if(!win){message('Please allow pop-ups to print or download the class report.','error');return}
- win.document.open();win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)} Class Report</title><style>body{font-family:Arial,sans-serif;color:#111;padding:20px}h1{text-align:center;font-size:20px;margin-bottom:4px}h2{font-size:17px;margin-top:22px}.report-head{text-align:center;margin-bottom:20px}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #555;padding:6px;text-align:left}th{background:#eee}strong{font-weight:bold}@page{size:landscape;margin:12mm}@media print{body{padding:0}}</style></head><body><div class="report-head"><h1>DAYSTAR ACADEMY LUKOLIS</h1><div>Class Academic Results Report</div></div><h2>${esc(title)}</h2>${report.querySelector('.table-wrap')?.innerHTML||''}<script>window.onload=()=>{window.focus();window.print()}<\/script></body></html>`);win.document.close();
-}
-
-$('resultGradeTables').addEventListener('click',e=>{const button=e.target.closest('[data-print-grade]');if(button)printClassReport(button)});
 
 function renderAll(){ $('studentStat').textContent=cache.students.length;$('attendanceStat').textContent=cache.attendance.length;$('resultStat').textContent=cache.results.length;$('feeStat').textContent=cache.fees.reduce((n,p)=>n+Number(p.amount_kes||0),0).toLocaleString('en-KE',{maximumFractionDigits:2});fillClassOptions();fillStudentOptions();fillResultSubjects();renderClassSections();renderStudentDirectory();
 tableRows('attendanceRows',cache.attendance,[a=>esc(a.attendance_date),a=>esc(studentLabel(a.student_id)),a=>`<span class="pill ${a.status==='Present'?'green':a.status==='Absent'?'orange':''}">${esc(a.status)}</span>`,a=>esc(a.notes||'—')]);
 renderResultsByGrade();
 tableRows('feeRows',cache.fees,[f=>esc(f.paid_on),f=>esc(studentLabel(f.student_id)),f=>Number(f.amount_kes).toLocaleString('en-KE',{style:'currency',currency:'KES'}),f=>esc(f.method),f=>esc(f.reference)]);
-tableRows('staffRows',cache.staff,[t=>esc(t.staff_no),t=>esc(t.full_name),t=>esc(t.job_title),t=>esc(t.email||'—')]);
+tableRows('staffRows',allowed('super_admin,principal')?cache.staff:[],[t=>esc(t.staff_no),t=>esc(t.full_name),t=>esc(t.job_title),t=>esc(t.email||'—'),t=>`<button class="btn-danger" data-delete-staff="${esc(t.id)}">Delete</button>`]);
+const staffForm=$('staffForm');if(staffForm)staffForm.closest('.panel').classList.toggle('hidden',!allowed('super_admin,principal'));
 if(['student','parent'].includes(role())){const resultForm=$('resultForm');if(resultForm)resultForm.closest('.panel').classList.add('hidden');const studentForm=$('studentForm');if(studentForm)studentForm.closest('.panel').classList.add('hidden')}
-$('announcementList').innerHTML=cache.announcements.length?cache.announcements.map(n=>`<div class="panel"><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p><p class="muted small">${new Date(n.created_at).toLocaleString()}</p></div>`):'<div class="panel empty">No announcements yet.</div>';
+const canManageAnnouncements=allowed('super_admin,principal');const announcementForm=$('announcementForm');if(announcementForm)announcementForm.closest('.panel').classList.toggle('hidden',!canManageAnnouncements);$('announcementList').innerHTML=cache.announcements.length?cache.announcements.map(n=>`<div class="panel"><h3>${esc(n.title)}</h3><p>${esc(n.body)}</p><p class="muted small">${new Date(n.created_at).toLocaleString()}</p>${canManageAnnouncements?`<button class="btn-danger" data-delete-announcement="${esc(n.id)}">Delete announcement</button>`:''}</div>`):'<div class="panel empty">No announcements yet.</div>';
 tableRows('accountRows',cache.accounts,[u=>esc(u.full_name||'—'),u=>esc(u.email||'—'),u=>`<span class="pill">${esc(u.role)}</span>`,u=>u.active?'<span class="pill green">Active</span>':'<span class="pill orange">Pending / disabled</span>'])}
 async function insert(table,values){const {error}=await supabase.from(table).insert(values);if(error)throw error;message('Record saved successfully.','success');await loadAll()}
 async function formSubmit(id,fn){$(id).addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter;if(btn)btn.disabled=true;try{await fn();e.target.reset();if(id==='attendanceForm')$('aDate').value=new Date().toISOString().slice(0,10);if(id==='feeForm')$('fDate').value=new Date().toISOString().slice(0,10)}catch(err){message(err.message||'Unable to save record.','error')}finally{if(btn)btn.disabled=false}})}
@@ -327,8 +275,9 @@ formSubmit('studentForm',()=>insert('students',{admission_no:$('sAdmission').val
 formSubmit('attendanceForm',()=>insert('attendance',{student_id:$('aStudent').value,attendance_date:$('aDate').value,status:$('aStatus').value,notes:$('aNotes').value.trim()||null,recorded_by:session.user.id}));
 formSubmit('resultForm',()=>insert('assessment_results',{student_id:$('rStudent').value,subject:$('rSubject').value.trim(),term:$('rTerm').value,academic_year:Number($('rYear').value),marks:Number($('rMarks').value),teacher_comment:$('rComment').value.trim()||null,entered_by:session.user.id}));
 formSubmit('feeForm',()=>insert('payments',{student_id:$('fStudent').value,amount_kes:Number($('fAmount').value),method:$('fMethod').value,reference:$('fReference').value.trim(),paid_on:$('fDate').value,recorded_by:session.user.id}));
-formSubmit('staffForm',()=>insert('staff',{full_name:$('tName').value.trim(),staff_no:$('tNumber').value.trim(),job_title:$('tTitle').value.trim(),email:$('tEmail').value.trim()||null,phone:$('tPhone').value.trim()||null}));
-formSubmit('announcementForm',()=>insert('announcements',{title:$('nTitle').value.trim(),body:$('nBody').value.trim(),published_by:session.user.id}));
+formSubmit('staffForm',()=>{if(!allowed('super_admin,principal'))throw new Error('Only Super Admin and Principal can add staff.');return insert('staff',{full_name:$('tName').value.trim(),staff_no:$('tNumber').value.trim(),job_title:$('tTitle').value.trim(),email:$('tEmail').value.trim()||null,phone:$('tPhone').value.trim()||null})});
+formSubmit('announcementForm',()=>{if(!allowed('super_admin,principal'))throw new Error('Only Super Admin and Principal can publish announcements.');return insert('announcements',{title:$('nTitle').value.trim(),body:$('nBody').value.trim(),published_by:session.user.id})});
+document.addEventListener('click',async e=>{const staff=e.target.closest('[data-delete-staff]'),announcement=e.target.closest('[data-delete-announcement]');if(!staff&&!announcement)return;if(!allowed('super_admin,principal'))return message('Only Super Admin and Principal can delete these records.','error');const table=staff?'staff':'announcements',id=staff?staff.dataset.deleteStaff:announcement.dataset.deleteAnnouncement,label=staff?'staff member':'announcement';if(!confirm(`Delete this ${label}? This cannot be undone.`))return;try{const {error}=await supabase.from(table).delete().eq('id',id);if(error)throw error;message(`${label[0].toUpperCase()+label.slice(1)} deleted.`, 'success');await loadAll()}catch(err){message(err.message||`Could not delete ${label}.`,'error')}});
 $('studentAccountForm').addEventListener('submit',async e=>{e.preventDefault();if(role()!=='super_admin')return message('Only a Super Admin can create student accounts.','error');const btn=$('createStudentAccountButton');btn.disabled=true;try{const payload={full_name:$('saName').value.trim(),email:$('saEmail').value.trim().toLowerCase(),admission_no:$('saAdmission').value.trim(),grade:$('saGrade').value,password:$('saPassword').value,guardian_name:$('saGuardian').value.trim()||null,guardian_phone:$('saPhone').value.trim()||null};const {data,error}=await supabase.functions.invoke('create-student-account',{body:payload});if(error)throw new Error(error.message||'Could not create student account. Ensure the create-student-account Edge Function is deployed.');if(data?.error)throw new Error(data.error);e.target.reset();message('Student account created for '+payload.email+'. Give the password to the student privately.','success');await loadAll()}catch(err){message(err.message||'Unable to create student account.','error')}finally{btn.disabled=false}});
 $('studentSearch').addEventListener('input',renderStudentDirectory);$('classSections').addEventListener('click',e=>{const b=e.target.closest('[data-class-section]');if(!b)return;selectedStudentClass=b.dataset.classSection;renderClassSections();renderStudentDirectory()});$('aClass').addEventListener('change',()=>fillStudentOptions());
 $('rClass').addEventListener('change',()=>{fillStudentOptions();fillResultSubjects()});
