@@ -47,12 +47,16 @@ const serviceRoleKey = Deno.env.get("SERVICE_ROLE_KEY");
 
 
   if (!supabaseUrl || !serviceRoleKey) {
-    console.error("Missing required Supabase environment variables.");
-    return response(
-      { error: "Server configuration is incomplete." },
-      500,
-    );
-  }
+  console.error("Missing configuration:", {
+    projectUrlPresent: Boolean(supabaseUrl),
+    serviceRoleKeyPresent: Boolean(serviceRoleKey),
+  });
+
+  return response(
+    { error: "Server configuration is incomplete." },
+    500,
+  );
+}
 
   const authorization = req.headers.get("Authorization");
   const token = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
