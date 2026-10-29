@@ -1,7 +1,8 @@
+
 {
   "id": "/",
   "name": "Daystar Academy Lukolis",
-  "short_name": "Daystar Academy",
+  "short_name": "Daystar Lukolis",
   "description": "Daystar Academy Lukolis School Management System",
   "start_url": "/",
   "scope": "/",
@@ -10,11 +11,11 @@
   "background_color": "#ffffff",
   "theme_color": "#123b70",
   "icons": [
-   {
-  "src": "/icons/icon-192.png",
-  "sizes": "192x192",
-  "type": "image/png"
-}
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
     {
       "src": "/icons/icon-512.png",
       "sizes": "512x512",
