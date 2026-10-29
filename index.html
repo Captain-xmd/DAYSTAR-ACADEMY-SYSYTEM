@@ -132,11 +132,36 @@ td{border-bottom-color:#d4e3f3!important}
 .auth-card{background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(232,244,255,.97))!important;border-top:5px solid #f2c14e!important}
 .foot{color:#164a77}
 @media(max-width:680px){.topline{padding:14px;background:rgba(255,255,255,.94)}}
+   #launchScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#launchScreen img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+#launchScreen.hide {
+  display: none;
+}
 </style>
 
 </head>
 <body>
 <header>
+   <div id="launchScreen">
+  <img
+    src="/images/launch-screen.png"
+    alt="Daystar Academy Lukolis"
+  >
+</div>
  <div class="brand"><div class="logo">.✦.</div><div><h1>DAYSTAR ACADEMY LUKOLIS</h1><p data-i18n="tagline">Where Quality Is Natured</p></div></div>
  <div class="header-actions"><select id="language" aria-label="Language"><option value="en">English</option><option value="sw">Kiswahili</option></select><button class="mobile-menu btn-light" id="mobileMenu" aria-label="Open menu">☰</button><button id="signOut" class="hidden" data-i18n="signOut">Sign out</button></div>
 </header>
@@ -336,5 +361,14 @@ $('studentRows').addEventListener('click',async e=>{const edit=e.target.closest(
 document.querySelectorAll('[data-export]').forEach(b=>b.addEventListener('click',()=>{const type=b.dataset.export,rows=type==='students'?cache.students:type==='attendance'?cache.attendance:type==='results'?cache.results:cache.fees;if(!rows.length)return message('No records to export.','error');const keys=Object.keys(rows[0]);const csv=[keys,...rows.map(r=>keys.map(k=>r[k]??''))].map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=`daystar-${type}.csv`;a.click();URL.revokeObjectURL(a.href)}));
 $('aDate').value=new Date().toISOString().slice(0,10);$('fDate').value=new Date().toISOString().slice(0,10);applyLanguage();
 if(!configured)noConfig();else{const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,s)=>{session=s;setTimeout(()=>boot(),0)});boot()}
+window.addEventListener("load", function () {
+  const launchScreen = document.getElementById("launchScreen");
+
+  if (launchScreen) {
+    setTimeout(function () {
+      launchScreen.classList.add("hide");
+    }, 1200);
+  }
+});
 </script>
 </body></html>
