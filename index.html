@@ -250,10 +250,11 @@ function renderResultsByGrade(){
  host.innerHTML=terms.map(term=>{
   const termResults=cache.results.filter(r=>(r.term||'')===term);
   if(!termResults.length)return `<div class="panel"><h3>${esc(term)}</h3><div class="empty">No results recorded for ${esc(term)}.</div></div>`;
-  const subjects=[...new Set(termResults.map(r=>String(r.subject||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   const gradePanels=SCHOOL_CLASSES.map(grade=>{
    const gradeResults=termResults.filter(r=>cache.students.find(s=>s.id===r.student_id)?.grade===grade);
    if(!gradeResults.length)return '';
+   // Show only subjects that have result records for this specific class.
+   const subjects=[...new Set(gradeResults.map(r=>String(r.subject||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
    const keys=new Map();
    gradeResults.forEach(r=>{const key=[r.student_id,r.academic_year??''].join('|');if(!keys.has(key))keys.set(key,{student_id:r.student_id,year:r.academic_year??'—',marks:{},recordIds:[],subjectRecords:{}});const subjectName=String(r.subject||'').trim();keys.get(key).marks[subjectName]=r.marks??'—';keys.get(key).recordIds.push(r.id);keys.get(key).subjectRecords[subjectName]=r});
    const rows=[...keys.values()].map(row=>({...row,total:subjects.reduce((sum,sub)=>{const v=row.marks[sub];return v!==undefined&&v!==null&&v!==''&&Number.isFinite(Number(v))?sum+Number(v):sum},0)})).sort((a,b)=>b.total-a.total||studentLabel(a.student_id).localeCompare(studentLabel(b.student_id)));
