@@ -284,7 +284,7 @@ function renderFeeAdmin(){
  const hiddenFromBalances=new Set((cache.balanceExclusions||[]).map(x=>String(x.student_id)));
  const rows=cache.students.filter(st=>!hiddenFromBalances.has(String(st.id))&&(!chosen||st.grade===chosen)).map(st=>{
   const fee=yearFees.get(st.grade),paid=cache.fees.filter(p=>p.student_id===st.id).reduce((n,p)=>n+Number(p.amount_kes||0),0),total=Number(fee?.total_fee_kes||0);
-  return {st,total,paid,balance:Math.max(0,total-paid),year:fee?.academic_year||'—'};
+  return {st,total,paid,balance:total-paid,year:fee?.academic_year||'—'};
  });
  tableRows('balanceRows',rows,[r=>esc(r.st.admission_no),r=>esc(r.st.full_name),r=>esc(r.st.grade),r=>r.total.toLocaleString('en-KE'),r=>r.paid.toLocaleString('en-KE'),r=>`<strong>${r.balance.toLocaleString('en-KE')}</strong>`,r=>`<div class="rowactions"><button type="button" class="btn-light" data-edit-balance="${esc(r.st.id)}">Edit</button><button type="button" class="btn-danger" data-delete-balance="${esc(r.st.id)}">Delete</button></div>`], 'No student records found.');
 }
