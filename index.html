@@ -320,28 +320,35 @@ document.addEventListener('click',async e=>{
  try{
   if(editBalance){
    const payments=cache.fees.filter(p=>String(p.student_id)===String(studentId)).sort((a,b)=>new Date(b.paid_on||0)-new Date(a.paid_on||0));
-   if(!payments.length)return message(`There are no payment entries for ${student.full_name} to edit. Record a payment first.`, 'error');
    const latest=payments[0];
-   const amount=prompt(`Edit latest payment for ${student.full_name} (KES):`,String(latest.amount_kes));
+   const amount=prompt(payments.length?`Edit latest payment for ${student.full_name} (KES):`:`No payment exists for ${student.full_name}. Enter the first payment amount (KES):`,payments.length?String(latest.amount_kes):'');
    if(amount===null)return;
    if(amount.trim()===''||!Number.isFinite(Number(amount))||Number(amount)<=0)return message('Enter a valid positive payment amount.','error');
-   const {error}=await supabase.from('payments').update({amount_kes:Number(amount)}).eq('id',latest.id);
-   if(error)throw error;
+   let result;
+   if(latest){
+    result=await supabase.from('payments').update({amount_kes:Number(amount)}).eq('id',latest.id).select('id,amount_kes').maybeSingle();
+   }else{
+    const method=prompt('Payment method (Cash, M-Pesa, Bank, Other):','Cash');if(method===null)return;
+    const reference=prompt('Receipt / reference:','Balance adjustment');if(reference===null)return;
+    const paidOn=prompt('Payment date (YYYY-MM-DD):',new Date().toISOString().slice(0,10));if(paidOn===null)return;
+    result=await supabase.from('payments').insert({student_id:studentId,amount_kes:Number(amount),method:method.trim()||'Cash',reference:reference.trim()||'Balance adjustment',paid_on:paidOn.trim(),recorded_by:session.user.id}).select('id,amount_kes').maybeSingle();
+   }
+   if(result.error)throw result.error;
+   if(!result.data)throw new Error('Supabase accepted the request but returned no changed payment row. Check payments INSERT/UPDATE permissions and row-level security (RLS).');
    await loadAll();
-   const updated=cache.fees.find(p=>String(p.id)===String(latest.id));
-   if(!updated||Number(updated.amount_kes)!==Number(amount))throw new Error('The payment was not changed. Check that the Supabase payments UPDATE policy allows your signed-in role.');
-   message('Payment updated successfully. The student and class fee were kept; the balance has been recalculated.','success');
+   message(latest?'Payment updated successfully. Balance recalculated.':'First payment recorded successfully. Balance recalculated.','success');
    return;
   }
   const payments=cache.fees.filter(p=>String(p.student_id)===String(studentId));
   if(!payments.length)return message(`No payment entries exist for ${student.full_name}. The student and class fee are unchanged.`, 'error');
   if(!confirm(`Delete all ${payments.length} payment entr${payments.length===1?'y':'ies'} for ${student.full_name} (${student.admission_no})? The student record and class fee will remain.`))return;
-  const {error}=await supabase.from('payments').delete().eq('student_id',studentId);
+  const {data:deletedRows,error}=await supabase.from('payments').delete().eq('student_id',studentId).select('id');
   if(error)throw error;
+  if(!deletedRows||deletedRows.length===0)throw new Error('Supabase deleted 0 payment rows. This usually means the signed-in account lacks a matching DELETE RLS policy, or the selected student has no payment rows.');
   await loadAll();
   const remaining=cache.fees.filter(p=>String(p.student_id)===String(studentId));
-  if(remaining.length)throw new Error('Supabase did not remove the payment entries. Check the payments DELETE policy for your signed-in role.');
-  message('Payment entries deleted. The student record and class fee remain; the balance has been recalculated.','success');
+  if(remaining.length)throw new Error(`Only ${deletedRows.length} payment row(s) were deleted; ${remaining.length} remain. Check the payments DELETE policy.`);
+  message(`${deletedRows.length} payment entr${deletedRows.length===1?'y':'ies'} deleted. Student and class fee remain; balance recalculated.`,'success');
  }catch(err){message('Fee action failed: '+(err.message||'Unknown Supabase error'),'error')}
 });
 
