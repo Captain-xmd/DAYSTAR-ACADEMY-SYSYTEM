@@ -317,15 +317,23 @@ document.addEventListener('click',async e=>{
  try{
   if(editBalance){
    const payments=cache.fees.filter(p=>p.student_id===studentId).sort((a,b)=>new Date(b.paid_on||0)-new Date(a.paid_on||0));
-   if(!payments.length)return message('This student has no payments to edit. Record a payment first.','error');
-   const latest=payments[0],amount=prompt('Edit the latest payment amount (KES):',String(latest.amount_kes));
-   if(amount===null)return;if(amount.trim()===''||!Number.isFinite(Number(amount))||Number(amount)<=0)return message('Enter a valid positive payment amount.','error');
-   const {error}=await supabase.from('payments').update({amount_kes:Number(amount)}).eq('id',latest.id);if(error)throw error;
-   message('Latest student payment updated.','success');await loadAll();return;
+   if(payments.length){
+    const latest=payments[0],amount=prompt(`Edit latest payment for ${student.full_name} (KES):`,String(latest.amount_kes));
+    if(amount===null)return;if(amount.trim()===''||!Number.isFinite(Number(amount))||Number(amount)<=0)return message('Enter a valid positive payment amount.','error');
+    const {data,error}=await supabase.from('payments').update({amount_kes:Number(amount)}).eq('id',latest.id).select('id');if(error)throw error;if(!data?.length)throw new Error('Supabase did not update the payment. Check the payments UPDATE policy for Super Admin and Principal.');
+    message('Latest student payment updated.','success');await loadAll();return;
+   }
+   const fee=cache.classFees.filter(f=>f.grade===student.grade).sort((a,b)=>Number(b.academic_year)-Number(a.academic_year))[0];
+   if(!fee)return message(`No payment or class fee is configured for ${student.grade}. Set the class fee first.`, 'error');
+   const amount=prompt(`No payment exists for ${student.full_name}. Edit the ${student.grade} class total fee (KES):`,String(fee.total_fee_kes));
+   if(amount===null)return;if(amount.trim()===''||!Number.isFinite(Number(amount))||Number(amount)<0)return message('Enter a valid non-negative class fee.','error');
+   const {data,error}=await supabase.from('class_fee_structures').update({total_fee_kes:Number(amount)}).eq('id',fee.id).select('id');if(error)throw error;if(!data?.length)throw new Error('Supabase did not update the class fee. Check the class_fee_structures UPDATE policy.');
+   message('Class fee updated; balances for all students in this class have been recalculated.','success');await loadAll();return;
   }
   const count=cache.fees.filter(p=>p.student_id===studentId).length;
+  if(!count)return message('There are no payment records to delete for this student. The student and class fee remain unchanged.','error');
   if(!confirm(`Delete all ${count} fee payment record(s) for ${student.full_name} (${student.admission_no})? This cannot be undone.`))return;
-  const {error}=await supabase.from('payments').delete().eq('student_id',studentId);if(error)throw error;
+  const {data,error}=await supabase.from('payments').delete().eq('student_id',studentId).select('id');if(error)throw error;if(!data?.length)throw new Error('Supabase did not delete the payments. Check the payments DELETE policy for Super Admin and Principal.');
   message('All fee payment records for this student were deleted. The student record remains.','success');await loadAll();
  }catch(err){message(err.message||'Could not update the student fee balance.','error')}
 });
