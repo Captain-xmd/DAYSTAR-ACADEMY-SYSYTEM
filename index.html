@@ -283,7 +283,11 @@ function renderFeeAdmin(){
  const chosen=$('balanceClass').value;
  const hiddenFromBalances=new Set((cache.balanceExclusions||[]).map(x=>String(x.student_id)));
  const rows=cache.students.filter(st=>!hiddenFromBalances.has(String(st.id))&&(!chosen||st.grade===chosen)).map(st=>{
-  const fee=yearFees.get(st.grade),paid=cache.fees.filter(p=>p.student_id===st.id).reduce((n,p)=>n+Number(p.amount_kes||0),0),total=Number(fee?.total_fee_kes||0);
+  const fee=yearFees.get(st.grade);
+  // Match UUIDs as strings and sum every saved payment for this student.
+  // Do not clamp at zero: an overpayment must remain a negative balance.
+  const paid=cache.fees.filter(payment=>String(payment.student_id)===String(st.id)).reduce((sum,payment)=>sum+Number(payment.amount_kes||0),0);
+  const total=Number(fee?.total_fee_kes||0);
   return {st,total,paid,balance:total-paid,year:fee?.academic_year||'—'};
  });
  tableRows('balanceRows',rows,[r=>esc(r.st.admission_no),r=>esc(r.st.full_name),r=>esc(r.st.grade),r=>r.total.toLocaleString('en-KE'),r=>r.paid.toLocaleString('en-KE'),r=>`<strong>${r.balance.toLocaleString('en-KE')}</strong>`,r=>`<div class="rowactions"><button type="button" class="btn-light" data-edit-balance="${esc(r.st.id)}">Edit</button><button type="button" class="btn-danger" data-delete-balance="${esc(r.st.id)}">Delete</button></div>`], 'No student records found.');
@@ -302,7 +306,15 @@ async function formSubmit(id,fn){$(id).addEventListener('submit',async e=>{e.pre
 formSubmit('studentForm',()=>insert('students',{admission_no:$('sAdmission').value.trim(),full_name:$('sName').value.trim(),grade:$('sGrade').value,stream:$('sStream').value.trim()||null,guardian_name:$('sGuardian').value.trim()||null,guardian_phone:$('sPhone').value.trim()||null,created_by:session.user.id}));
 formSubmit('attendanceForm',()=>insert('attendance',{student_id:$('aStudent').value,attendance_date:$('aDate').value,status:$('aStatus').value,notes:$('aNotes').value.trim()||null,recorded_by:session.user.id}));
 formSubmit('resultForm',()=>insert('assessment_results',{student_id:$('rStudent').value,subject:$('rSubject').value.trim(),term:$('rTerm').value,academic_year:Number($('rYear').value),marks:Number($('rMarks').value),teacher_comment:$('rComment').value.trim()||null,entered_by:session.user.id}));
-formSubmit('feeForm',()=>insert('payments',{student_id:$('fStudent').value,amount_kes:Number($('fAmount').value),method:$('fMethod').value,reference:$('fReference').value.trim(),paid_on:$('fDate').value,recorded_by:session.user.id}));
+formSubmit('feeForm',async()=>{
+ const studentId=$('fStudent').value,amount=Number($('fAmount').value);
+ if(!studentId)throw new Error('Select a student before recording a payment.');
+ if(!Number.isFinite(amount)||amount<=0)throw new Error('Enter a valid payment amount greater than zero.');
+ await insert('payments',{student_id:studentId,amount_kes:amount,method:$('fMethod').value,reference:$('fReference').value.trim(),paid_on:$('fDate').value,recorded_by:session.user.id});
+ // insert() reloads the saved payments from Supabase; render again so the new
+ // paid total and balance are immediately reflected in Student fee balances.
+ renderFeeAdmin();
+});
 formSubmit('classFeeForm',async()=>{if(!allowed('super_admin,principal'))throw new Error('Only Super Admin and Principal can set class fees.');const grade=$('cfClass').value,year=Number($('cfYear').value),amount=Number($('cfAmount').value);if(!Number.isFinite(amount)||amount<0)throw new Error('Enter a valid fee amount.');const {data:existing,error:findError}=await supabase.from('class_fee_structures').select('id').eq('grade',grade).eq('academic_year',year).maybeSingle();if(findError)throw findError;const result=existing?await supabase.from('class_fee_structures').update({total_fee_kes:amount}).eq('id',existing.id):await supabase.from('class_fee_structures').insert({grade,academic_year:year,total_fee_kes:amount,created_by:session.user.id});if(result.error)throw result.error;message('Class fee saved.','success');await loadAll()});
 $('balanceClass')?.addEventListener('change',renderFeeAdmin);
 
