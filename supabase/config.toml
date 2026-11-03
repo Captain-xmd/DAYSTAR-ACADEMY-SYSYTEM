@@ -1,3 +1,3 @@
 [functions.create-student-account]
-[functions.create-student-account]
+[functions.create-parent-account]
 verify_jwt = false
