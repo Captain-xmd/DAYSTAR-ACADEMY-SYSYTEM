@@ -35,27 +35,4 @@
   </a>
 </p>
 
-<h2 align="center">✨ FEATURES</h2>
-
-<p align="center">
-  🤖 WhatsApp Automation
-  <br>
-  ⚡ Fast Responses
-  <br>
-  🛠️ Useful Commands
-  <br>
-  🔒 Session-Based Authentication
-  <br>
-  👑 CAPTAIN  Branding
-
-
-<h2 align="center">⚠️ DISCLAIMER</h2>
-
-<p align="center">
-  CAPTAIN XMD is an independent project and is not affiliated with
-  or endorsed by WhatsApp or Meta.
-  <br><br>
-  Use responsibly and follow WhatsApp's applicable terms and policies.
-</p>
-
 <h3 align="center">👑 CAPTAIN COMPUTERS — Built for You ❤️</h3>
