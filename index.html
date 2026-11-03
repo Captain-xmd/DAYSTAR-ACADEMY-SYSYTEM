@@ -101,6 +101,11 @@ td{border-bottom-color:#d4e3f3!important}
 .auth-wrap{background:linear-gradient(135deg,rgba(255,221,128,.30),rgba(174,221,255,.40),rgba(166,239,199,.35))!important}
 .auth-card{background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(232,244,255,.97))!important;border-top:5px solid #f2c14e!important}
 .foot{color:#164a77}
+/* Parent welcome banner: keep text high-contrast against its dark background */
+#parentDashboard > .panel:first-child{background:linear-gradient(120deg,#12345b 0%,#1c6a70 100%)!important;border:1px solid #245f78!important;border-top:4px solid #f2c14e!important;color:#ffffff!important}
+#parentDashboard > .panel:first-child .eyebrow{color:#bdebdc!important}
+#parentDashboard #parentWelcome{color:#ffffff!important;background:transparent!important;text-shadow:0 2px 4px rgba(0,0,0,.28);opacity:1!important}
+#parentDashboard #parentWelcomeSub{color:#f0fbff!important;opacity:1!important}
 @media(max-width:680px){.topline{padding:14px;background:rgba(255,255,255,.94)}}
 </style>
 
@@ -212,7 +217,7 @@ if(loginMode==='parent'&&profile.role!=='parent'){await supabase.auth.signOut();
 setAuthView(true);$('userName').textContent=profile.full_name||session.user.email;$('userRole').textContent=role().replaceAll('_',' ');$('rolePill').textContent=role().replaceAll('_',' ').toUpperCase();document.querySelectorAll('.navbtn[data-roles]').forEach(b=>b.classList.toggle('hidden',!allowed(b.dataset.roles)));
 if(role()==='principal'||role()==='super_admin'){if($('studentAccountPanel'))$('studentAccountPanel').classList.toggle('hidden',role()!=='super_admin');if($('profileAdminPanel'))$('profileAdminPanel').classList.toggle('hidden',role()!=='super_admin');if($('parentAccountPanel'))$('parentAccountPanel').classList.remove('hidden')}
 if(role()==='student'){document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('hidden',!['results','announcements'].includes(b.dataset.page)));document.querySelectorAll('[data-page="staff"]').forEach(b=>b.classList.add('hidden'));document.querySelectorAll('[data-go]').forEach(b=>b.classList.add('hidden'));activePage='results'} else if(role()==='parent'){document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('hidden',!['dashboard','announcements'].includes(b.dataset.page)));document.querySelectorAll('[data-go]').forEach(b=>b.classList.add('hidden'));activePage='dashboard'}
-await loadAll();showPage(activePage)}
+showPage(activePage);await loadAll();if(role()==='parent'){showPage('dashboard');if(cache.students.length)renderParentDashboard()}}
 async function getRows(table,select='*',order='created_at'){let q=supabase.from(table).select(select);if(order)q=q.order(order,{ascending:false});const {data,error}=await q.limit(500);if(error)throw error;return data||[]}
 async function loadAll(){try{
 if(role()==='student'){
@@ -229,6 +234,9 @@ if(role()==='parent'){
  if(studentError)throw studentError;
  if(!student)throw new Error('No student record matches the admission number linked to this parent account.');
  cache.students=[student];
+ // Display the personalized welcome and linked student details immediately,
+ // even if a later fee or announcement query is blocked by database policy.
+ renderParentDashboard();
  const {data:studentResults,error:resultsError}=await supabase.from('assessment_results').select('id,student_id,subject,term,academic_year,marks,teacher_comment,created_at').eq('student_id',student.id).order('created_at',{ascending:false});
  if(resultsError)throw resultsError;
  const {data:studentPayments,error:paymentsError}=await supabase.from('payments').select('id,student_id,amount_kes,paid_on').eq('student_id',student.id);
@@ -237,7 +245,7 @@ if(role()==='parent'){
  if(feeError)throw feeError;
  cache.results=studentResults||[];cache.fees=studentPayments||[];cache.classFees=feeStructures||[];cache.attendance=[];cache.staff=[];cache.announcements=await getRows('announcements','id,title,body,created_at','created_at');cache.accounts=[];renderAll();return;
 }
-cache.students=await getRows('students','id,admission_no,full_name,grade,stream,guardian_name,guardian_phone','created_at');cache.attendance=await getRows('attendance','id,student_id,attendance_date,status,notes','created_at');cache.results=await getRows('assessment_results','id,student_id,subject,term,academic_year,marks,teacher_comment','created_at');cache.fees=allowed('super_admin,bursar,principal')?await getRows('payments','id,student_id,amount_kes,method,reference,paid_on','created_at'):[];cache.classFees=allowed('super_admin,principal')?await getRows('class_fee_structures','id,grade,academic_year,total_fee_kes','academic_year'):[];cache.balanceExclusions=allowed('super_admin,principal')?await getRows('student_fee_balance_exclusions','id,student_id,created_at','created_at'):[];cache.staff=allowed('super_admin,principal')?await getRows('staff','id,staff_no,full_name,job_title,email,phone','created_at'):[];cache.announcements=await getRows('announcements','id,title,body,created_at','created_at');cache.accounts=role()==='super_admin'?await getRows('profiles','id,full_name,role,active,email','created_at'):[];renderAll()}catch(e){message('Could not load records: '+e.message,'error')}}
+cache.students=await getRows('students','id,admission_no,full_name,grade,stream,guardian_name,guardian_phone','created_at');cache.attendance=await getRows('attendance','id,student_id,attendance_date,status,notes','created_at');cache.results=await getRows('assessment_results','id,student_id,subject,term,academic_year,marks,teacher_comment','created_at');cache.fees=allowed('super_admin,bursar,principal')?await getRows('payments','id,student_id,amount_kes,method,reference,paid_on','created_at'):[];cache.classFees=allowed('super_admin,principal')?await getRows('class_fee_structures','id,grade,academic_year,total_fee_kes','academic_year'):[];cache.balanceExclusions=allowed('super_admin,principal')?await getRows('student_fee_balance_exclusions','id,student_id,created_at','created_at'):[];cache.staff=allowed('super_admin,principal')?await getRows('staff','id,staff_no,full_name,job_title,email,phone','created_at'):[];cache.announcements=await getRows('announcements','id,title,body,created_at','created_at');cache.accounts=role()==='super_admin'?await getRows('profiles','id,full_name,role,active,email','created_at'):[];renderAll()}catch(e){if(role()==='parent'){if(cache.students.length)renderParentDashboard();showPage('dashboard')}message('Could not load records: '+e.message,'error')}}
 function studentLabel(id){const s=cache.students.find(x=>x.id===id);return s?`${s.full_name} (${s.admission_no})`:'Unknown student'}
 const SCHOOL_CLASSES=['PP1','PP2','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6','Grade 7','Grade 8','Grade 9'];
 const SUBJECTS_BY_GRADE={
