@@ -184,14 +184,32 @@ td{border-bottom-color:#d4e3f3!important}
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const CONFIG={url:'https://ydoowtjkyicplzgzqwlb.supabase.co',anonKey:'sb_publishable_6k9X3vUmW9t0djgMVvpuVQ_NBoqbORs'};
 const configured=CONFIG.url.startsWith('https://')&&!CONFIG.anonKey.includes('YOUR_');
-// Give each browser tab its own Supabase auth storage namespace. sessionStorage
-// survives reloads in this tab but is isolated from other tabs in the same profile.
-function getDaystarTabId(){
+// Give every live browser tab a unique Supabase auth namespace.
+// Browsers can clone sessionStorage when a tab is duplicated. Detect that
+// copied tab ID with a BroadcastChannel handshake before creating Supabase.
+async function getDaystarTabId(){
   let id=sessionStorage.getItem('daystar_tab_session_id');
   if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2));sessionStorage.setItem('daystar_tab_session_id',id)}
+  if(typeof BroadcastChannel==='undefined')return id;
+  const channel=new BroadcastChannel('daystar-tab-session-check');
+  let duplicate=false;
+  const onMessage=(event)=>{
+    const data=event.data||{};
+    if(data.type==='probe'&&data.id===id)channel.postMessage({type:'already-open',id});
+    if(data.type==='already-open'&&data.id===id)duplicate=true;
+  };
+  channel.addEventListener('message',onMessage);
+  channel.postMessage({type:'probe',id});
+  await new Promise(resolve=>setTimeout(resolve,350));
+  channel.removeEventListener('message',onMessage);
+  channel.close();
+  if(duplicate){
+    id=crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2);
+    sessionStorage.setItem('daystar_tab_session_id',id);
+  }
   return id;
 }
-const tabSessionId=getDaystarTabId();
+const tabSessionId=await getDaystarTabId();
 const supabase=configured?createClient(CONFIG.url,CONFIG.anonKey,{auth:{storage:window.sessionStorage,storageKey:'daystar-auth-'+tabSessionId,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 const $=id=>document.getElementById(id);let session=null,profile=null,lang=localStorage.getItem('daystar_language')||'en',activePage='dashboard',cache={students:[],attendance:[],results:[],fees:[],staff:[],announcements:[],accounts:[],classFees:[],balanceExclusions:[]};
 const translations={
