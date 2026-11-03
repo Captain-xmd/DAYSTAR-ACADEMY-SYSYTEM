@@ -310,10 +310,22 @@ formSubmit('feeForm',async()=>{
  const studentId=$('fStudent').value,amount=Number($('fAmount').value);
  if(!studentId)throw new Error('Select a student before recording a payment.');
  if(!Number.isFinite(amount)||amount<=0)throw new Error('Enter a valid payment amount greater than zero.');
- await insert('payments',{student_id:studentId,amount_kes:amount,method:$('fMethod').value,reference:$('fReference').value.trim(),paid_on:$('fDate').value,recorded_by:session.user.id});
- // insert() reloads the saved payments from Supabase; render again so the new
- // paid total and balance are immediately reflected in Student fee balances.
- renderFeeAdmin();
+ const paymentValues={student_id:studentId,amount_kes:amount,method:$('fMethod').value,reference:$('fReference').value.trim(),paid_on:$('fDate').value,recorded_by:session.user.id};
+ // Confirm the insert and retrieve the saved row from Supabase.
+ const {data:savedPayment,error:saveError}=await supabase.from('payments').insert(paymentValues).select('id,student_id,amount_kes,method,reference,paid_on').single();
+ if(saveError)throw saveError;
+ if(!savedPayment)throw new Error('Payment was not confirmed by the database. Please check Payment history before trying again.');
+ // Refresh every payment for this student directly. loadAll() handles its own
+ // errors, so it cannot be relied on to confirm that the fee cache was refreshed.
+ const {data:studentPayments,error:refreshError}=await supabase.from('payments')
+  .select('id,student_id,amount_kes,method,reference,paid_on')
+  .eq('student_id',studentId)
+  .order('paid_on',{ascending:false});
+ if(refreshError)throw new Error('Payment was saved, but the balance could not refresh: '+refreshError.message+'. Reload the page to check the updated balance.');
+ if(!Array.isArray(studentPayments))throw new Error('Payment was saved, but Supabase did not return the refreshed payment list. Reload the page to check the balance.');
+ cache.fees=[...cache.fees.filter(p=>String(p.student_id)!==String(studentId)),...studentPayments];
+ renderAll();
+ message('Payment saved. Student fee balance has been recalculated.','success');
 });
 formSubmit('classFeeForm',async()=>{if(!allowed('super_admin,principal'))throw new Error('Only Super Admin and Principal can set class fees.');const grade=$('cfClass').value,year=Number($('cfYear').value),amount=Number($('cfAmount').value);if(!Number.isFinite(amount)||amount<0)throw new Error('Enter a valid fee amount.');const {data:existing,error:findError}=await supabase.from('class_fee_structures').select('id').eq('grade',grade).eq('academic_year',year).maybeSingle();if(findError)throw findError;const result=existing?await supabase.from('class_fee_structures').update({total_fee_kes:amount}).eq('id',existing.id):await supabase.from('class_fee_structures').insert({grade,academic_year:year,total_fee_kes:amount,created_by:session.user.id});if(result.error)throw result.error;message('Class fee saved.','success');await loadAll()});
 $('balanceClass')?.addEventListener('change',renderFeeAdmin);
