@@ -570,4 +570,5 @@ document.querySelectorAll('[data-export]').forEach(b=>b.addEventListener('click'
 $('aDate').value=new Date().toISOString().slice(0,10);$('fDate').value=new Date().toISOString().slice(0,10);applyLanguage();
 if(!configured)noConfig();else{const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,s)=>{session=s;setTimeout(()=>boot(),0)});boot()}
 </script>
-</body></html>
+</body>
+</html>
