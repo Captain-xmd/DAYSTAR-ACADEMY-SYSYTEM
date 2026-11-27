@@ -66,8 +66,12 @@ Deno.serve(async (req: Request) => {
   // SUPABASE CONFIGURATION
   // ===================================================
 
-  const supabaseUrl = Deno.env.get("PROJECT_URL");
-  const serviceRoleKey = Deno.env.get("SERVICE_ROLE_KEY");
+  // Standardized on SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY: Supabase's edge
+  // runtime provides these two automatically on every project, so no manual
+  // secret needs to be set for them (unlike the old PROJECT_URL/SERVICE_ROLE_KEY
+  // names, which required a manual secret that create-parent-account never used).
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
   if (!supabaseUrl || !serviceRoleKey) {
     console.error("Missing server configuration:", {
