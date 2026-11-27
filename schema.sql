@@ -321,3 +321,132 @@ using (
 -- ============================================================
 -- END OF DAYSTAR SECURITY POLICY PATCH
 -- ============================================================
+-- DAYSTAR ACADEMY LUKOLIS
+-- Student results privacy patch
+-- Run in Supabase SQL Editor after backing up the database.
+--
+-- Result: a student can read only the student row and assessment results
+-- connected to the admission_no on that student's active profiles row.
+-- Staff access remains available to the roles listed below.
+--
+-- IMPORTANT:
+-- 1. Each student profile must have role='student', active=true, and the
+--    correct profiles.admission_no matching students.admission_no.
+-- 2. Each students.admission_no must be unique.
+-- 3. Keep RLS enabled. Do not create a broad authenticated SELECT policy.
+-- 4. This patch assumes assessment_results.student_id references students.id.
+
+create or replace function public.daystar_current_role()
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select p.role::text
+  from public.profiles p
+  where p.id = auth.uid()
+    and p.active is true
+  limit 1;
+$$;
+
+-- A student can read only their own student record.
+alter table public.students enable row level security;
+
+drop policy if exists "daystar_students_read_all_for_results" on public.students;
+drop policy if exists "daystar_students_read_own_or_staff" on public.students;
+
+create policy "daystar_students_read_own_or_staff"
+on public.students
+for select
+to authenticated
+using (
+  public.daystar_current_role() in ('super_admin', 'principal', 'secretary', 'teacher')
+  or (
+    public.daystar_current_role() = 'student'
+    and admission_no = (
+      select p.admission_no
+      from public.profiles p
+      where p.id = auth.uid()
+        and p.active is true
+    )
+  )
+);
+
+-- This restrictive guard also blocks any older permissive policy that might
+-- otherwise expose other students' records.
+drop policy if exists daystar_student_record_scope_guard on public.students;
+create policy daystar_student_record_scope_guard
+on public.students
+as restrictive
+for select
+to authenticated
+using (
+  public.daystar_current_role() in ('super_admin', 'principal', 'secretary', 'teacher', 'bursar')
+  or (
+    public.daystar_current_role() = 'student'
+    and id in (
+      select s.id
+      from public.students s
+      join public.profiles p on p.admission_no = s.admission_no
+      where p.id = auth.uid()
+        and p.active is true
+    )
+  )
+);
+
+-- A student can read only assessment results for their own students.id.
+alter table public.assessment_results enable row level security;
+
+drop policy if exists "daystar_results_read_all_for_students" on public.assessment_results;
+drop policy if exists "daystar_results_read_own_or_staff" on public.assessment_results;
+
+create policy "daystar_results_read_own_or_staff"
+on public.assessment_results
+for select
+to authenticated
+using (
+  public.daystar_current_role() in ('super_admin', 'principal', 'secretary', 'teacher')
+  or (
+    public.daystar_current_role() = 'student'
+    and student_id in (
+      select s.id
+      from public.students s
+      join public.profiles p
+        on p.admission_no = s.admission_no
+      where p.id = auth.uid()
+        and p.active is true
+    )
+  )
+);
+
+-- This restrictive guard prevents legacy broad SELECT policies from exposing
+-- another student's examination results.
+drop policy if exists daystar_result_record_scope_guard on public.assessment_results;
+create policy daystar_result_record_scope_guard
+on public.assessment_results
+as restrictive
+for select
+to authenticated
+using (
+  public.daystar_current_role() in ('super_admin', 'principal', 'secretary', 'teacher')
+  or (
+    public.daystar_current_role() = 'student'
+    and student_id in (
+      select s.id
+      from public.students s
+      join public.profiles p on p.admission_no = s.admission_no
+      where p.id = auth.uid()
+        and p.active is true
+    )
+  )
+);
+
+-- Students must not be allowed to add, edit, or delete examination results.
+-- Existing staff INSERT/UPDATE/DELETE policies remain in place.
+-- Inspect any legacy policies before allowing live student access:
+-- SELECT tablename, policyname, permissive, roles, cmd, qual, with_check
+-- FROM pg_policies
+-- WHERE schemaname = 'public'
+--   AND tablename IN ('students', 'assessment_results')
+-- ORDER BY tablename, policyname;
