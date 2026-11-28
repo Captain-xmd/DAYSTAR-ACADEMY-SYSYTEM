@@ -50,7 +50,6 @@ function response(body: unknown, status = 200) {
 // =====================================================
 
 Deno.serve(async (req: Request) => {
-
   if (req.method === "OPTIONS") {
     return new Response(null, {
       status: 204,
@@ -63,37 +62,21 @@ Deno.serve(async (req: Request) => {
   }
 
   // ===================================================
-  // SUPABASE CONFIGURATION
+  // SUPABASE SERVER CONFIGURATION
   // ===================================================
 
-  // Standardized on SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY: Supabase's edge
-  // runtime provides these two automatically on every project, so no manual
-  // secret needs to be set for them (unlike the old PROJECT_URL/SERVICE_ROLE_KEY
-  // names, which required a manual secret that create-parent-account never used).
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const serviceRoleKey = Deno.env.get(
+    "SUPABASE_SERVICE_ROLE_KEY",
+  );
 
   if (!supabaseUrl || !serviceRoleKey) {
-    console.error("Missing server configuration:", {
-      projectUrlPresent: Boolean(supabaseUrl),
-      serviceRoleKeyPresent: Boolean(serviceRoleKey),
-    });
+    console.error("Missing Supabase server configuration.");
 
     return response(
       { error: "Server configuration is incomplete." },
       500,
     );
-  }
-
-  // ===================================================
-  // AUTHENTICATION
-  // ===================================================
-
-  const authorization = req.headers.get("Authorization");
-  const token = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
-
-  if (!token) {
-    return response({ error: "Authentication required." }, 401);
   }
 
   const supabase = createClient(
@@ -107,12 +90,56 @@ Deno.serve(async (req: Request) => {
     },
   );
 
+  // ===================================================
+  // AUTHENTICATION
+  // ===================================================
+
+  const authorization = req.headers.get("Authorization");
+  const token = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+
+  if (!token) {
+    return response(
+      { error: "Authentication required." },
+      401,
+    );
+  }
+
   let createdUserId: string | null = null;
 
-  try {
+  // ===================================================
+  // ACCOUNT ROLLBACK
+  // ===================================================
 
+  async function rollbackAccount(userId: string) {
+    // Remove student record if it was created.
+    const { error: studentCleanupError } = await supabase
+      .from("students")
+      .delete()
+      .eq("user_id", userId);
+
+    if (studentCleanupError) {
+      console.error(
+        "Student rollback failed:",
+        studentCleanupError.message,
+      );
+    }
+
+    // Deleting the Auth account should also remove its
+    // profile if the profile foreign key uses ON DELETE CASCADE.
+    const { error: authCleanupError } =
+      await supabase.auth.admin.deleteUser(userId);
+
+    if (authCleanupError) {
+      console.error(
+        "Auth rollback failed:",
+        authCleanupError.message,
+      );
+    }
+  }
+
+  try {
     // =================================================
-    // VERIFY CALLER
+    // VERIFY CALLER'S LOGIN SESSION
     // =================================================
 
     const {
@@ -128,7 +155,7 @@ Deno.serve(async (req: Request) => {
     }
 
     // =================================================
-    // VERIFY SUPER ADMIN OR PRINCIPAL
+    // VERIFY ADMINISTRATOR OR PRINCIPAL
     // =================================================
 
     const {
@@ -141,7 +168,10 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
 
     if (profileError) {
-      console.error("Profile lookup failed:", profileError);
+      console.error(
+        "Administrator profile lookup failed:",
+        profileError.message,
+      );
 
       return response(
         { error: "Could not verify user access." },
@@ -169,7 +199,7 @@ Deno.serve(async (req: Request) => {
     }
 
     // =================================================
-    // READ STUDENT DETAILS
+    // READ REQUEST BODY
     // =================================================
 
     let body: Record<string, unknown>;
@@ -276,7 +306,10 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
 
     if (admissionError) {
-      console.error("Admission lookup failed:", admissionError);
+      console.error(
+        "Admission lookup failed:",
+        admissionError.message,
+      );
 
       return response(
         { error: "Could not check admission number." },
@@ -292,7 +325,7 @@ Deno.serve(async (req: Request) => {
     }
 
     // =================================================
-    // CHECK DUPLICATE EMAIL
+    // CHECK DUPLICATE PROFILE EMAIL
     // =================================================
 
     const {
@@ -305,7 +338,10 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
 
     if (emailError) {
-      console.error("Email lookup failed:", emailError);
+      console.error(
+        "Email lookup failed:",
+        emailError.message,
+      );
 
       return response(
         { error: "Could not check email address." },
@@ -321,8 +357,7 @@ Deno.serve(async (req: Request) => {
     }
 
     // =================================================
-    // CREATE AUTH ACCOUNT
-    // PROFILE IS CREATED BY DATABASE TRIGGER
+    // CREATE SUPABASE AUTH ACCOUNT
     // =================================================
 
     const {
@@ -341,11 +376,10 @@ Deno.serve(async (req: Request) => {
     });
 
     if (createAuthError || !authData.user) {
-      console.error("CREATE STUDENT AUTH ERROR:", {
-        message: createAuthError?.message,
-        status: createAuthError?.status,
-        name: createAuthError?.name,
-      });
+      console.error(
+        "CREATE STUDENT AUTH ERROR:",
+        createAuthError?.message,
+      );
 
       return response(
         {
@@ -353,7 +387,6 @@ Deno.serve(async (req: Request) => {
           details:
             createAuthError?.message ||
             "Auth user was not returned.",
-          status: createAuthError?.status || null,
         },
         400,
       );
@@ -361,11 +394,55 @@ Deno.serve(async (req: Request) => {
 
     createdUserId = authData.user.id;
 
-    // Do not manually insert into profiles.
-    // create_profile_for_new_user() handles this.
+    // =================================================
+    // CREATE OR UPDATE COMPLETE STUDENT PROFILE
+    // =================================================
+
+    // The database may have already created a profile
+    // through create_profile_for_new_user().
+    //
+    // Upsert ensures that the profile contains the
+    // correct admission number, role and active status.
+
+    const {
+      error: profileCreateError,
+    } = await supabase
+      .from("profiles")
+      .upsert(
+        {
+          id: createdUserId,
+          full_name: fullName,
+          email: email,
+          admission_no: admissionNo,
+          role: "student",
+          active: true,
+        },
+        {
+          onConflict: "id",
+        },
+      );
+
+    if (profileCreateError) {
+      console.error(
+        "STUDENT PROFILE ERROR:",
+        profileCreateError.message,
+      );
+
+      await rollbackAccount(createdUserId);
+      createdUserId = null;
+
+      return response(
+        {
+          error:
+            "Could not create the student's complete profile.",
+          details: profileCreateError.message,
+        },
+        500,
+      );
+    }
 
     // =================================================
-    // CREATE STUDENT RECORD
+    // CREATE LINKED STUDENT RECORD
     // =================================================
 
     const {
@@ -385,38 +462,60 @@ Deno.serve(async (req: Request) => {
       )
       .single();
 
-    // =================================================
-    // HANDLE STUDENT INSERT FAILURE
-    // =================================================
+    if (studentError || !student) {
+      console.error(
+        "STUDENT INSERT ERROR:",
+        studentError?.message,
+      );
 
-    if (studentError) {
-      console.error("STUDENT INSERT ERROR:", {
-        message: studentError.message,
-        code: studentError.code,
-        details: studentError.details,
-        hint: studentError.hint,
-      });
-
-      // Delete newly created Auth account.
-      // Its profile is removed through ON DELETE CASCADE.
-      const { error: rollbackError } =
-        await supabase.auth.admin.deleteUser(createdUserId);
-
-      if (rollbackError) {
-        console.error(
-          "ROLLBACK ERROR:",
-          rollbackError.message,
-        );
-      }
-
+      await rollbackAccount(createdUserId);
       createdUserId = null;
 
       return response(
         {
           error: "Could not save student record.",
-          details: studentError.message,
-          code: studentError.code,
-          hint: studentError.hint,
+          details:
+            studentError?.message ||
+            "Student record was not returned.",
+          code: studentError?.code || null,
+          hint: studentError?.hint || null,
+        },
+        500,
+      );
+    }
+
+    // =================================================
+    // VERIFY PROFILE AND STUDENT LINK
+    // =================================================
+
+    const {
+      data: verifiedProfile,
+      error: verificationError,
+    } = await supabase
+      .from("profiles")
+      .select("id, admission_no, role, active")
+      .eq("id", createdUserId)
+      .single();
+
+    if (
+      verificationError ||
+      !verifiedProfile ||
+      verifiedProfile.admission_no !== admissionNo ||
+      verifiedProfile.role !== "student" ||
+      verifiedProfile.active !== true
+    ) {
+      console.error(
+        "STUDENT ACCOUNT VERIFICATION FAILED:",
+        verificationError?.message || verifiedProfile,
+      );
+
+      await rollbackAccount(createdUserId);
+      createdUserId = null;
+
+      return response(
+        {
+          error:
+            "Student account was created but profile verification failed. Registration was rolled back.",
         },
         500,
       );
@@ -431,14 +530,20 @@ Deno.serve(async (req: Request) => {
     return response(
       {
         success: true,
-        message: "Student account created successfully.",
+        message:
+          "Student account, profile and student record created and linked successfully.",
         student: student,
+        profile: {
+          id: verifiedProfile.id,
+          admission_no: verifiedProfile.admission_no,
+          role: verifiedProfile.role,
+          active: verifiedProfile.active,
+        },
       },
       201,
     );
 
   } catch (error) {
-
     console.error(
       "UNEXPECTED CREATE STUDENT ERROR:",
       error instanceof Error
@@ -451,29 +556,8 @@ Deno.serve(async (req: Request) => {
     // =================================================
 
     if (createdUserId) {
-
-      const { error: studentCleanupError } =
-        await supabase
-          .from("students")
-          .delete()
-          .eq("user_id", createdUserId);
-
-      if (studentCleanupError) {
-        console.error(
-          "Student cleanup failed:",
-          studentCleanupError.message,
-        );
-      }
-
-      const { error: authCleanupError } =
-        await supabase.auth.admin.deleteUser(createdUserId);
-
-      if (authCleanupError) {
-        console.error(
-          "Auth cleanup failed:",
-          authCleanupError.message,
-        );
-      }
+      await rollbackAccount(createdUserId);
+      createdUserId = null;
     }
 
     return response(
